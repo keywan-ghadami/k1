@@ -1,5 +1,11 @@
 # Analyse der SHA-256-Kompressionsfunktion unter Bitcoin-Randbedingungen
 
+> **Laborbuch.** Chronologisch gewachsen, mit verworfenen Anläufen, Revisionen
+> und der Geschichte jeder Korrektur. Der bereinigte, gegenwärtig gültige Stand
+> steht in **`K1_Stand.md`**. Die Abschnittsnummern hier sind stabil — sie werden
+> von dort (als [LB x.y]) und aus den Skripten in `programme/` referenziert.
+> (Bis Oktober 2026 hieß diese Datei `K1_Voruntersuchung.md`.)
+
 **Arbeitsdokument, Stand 9. August 2026**
 *Ergänzt um Abschnitt 18 (Rückwärtsrechnung), Abschnitt 19 (Nachprüfung),
 Abschnitt 20 (Fortschrittskurve für K1(r)) und Abschnitt 21 (Neutrale Bits

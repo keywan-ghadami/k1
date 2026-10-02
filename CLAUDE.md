@@ -8,9 +8,15 @@ Dieses Repository ist ein kryptoanalytisches Forschungsprojekt zur SHA-256-Kompr
 unter Bitcoin-Randbedingungen ("K1" = SHA-256 auf 32-Byte-Eingabe, identisch mit dem zweiten
 Durchlauf des Bitcoin-Double-Hash).
 
-- `K1_Voruntersuchung.md` ist das zentrale Arbeitsdokument: Definitionen, bewiesene Sätze,
-  Messergebnisse und Verweise auf die zugehörigen Programme. Neue Ergebnisse aus `programme/`
-  gehören inhaltlich hier eingetragen (mit Abschnittsnummer), nicht nur als Skript abgelegt.
+- Zwei Dokumente, sauber getrennt:
+  - `K1_Laborbuch.md` (früher `K1_Voruntersuchung.md`) ist das chronologische Laborbuch:
+    Messprotokolle, Herleitungen, verworfene Anläufe, Revisionen. Neue Ergebnisse aus `programme/`
+    werden zuerst hier als neuer Abschnitt eingetragen. Bestehende Abschnittsnummern nicht
+    umnummerieren — sie werden aus `K1_Stand.md` und aus den Skripten referenziert.
+  - `K1_Stand.md` ist der bereinigte Wissensstand: nur gegenwärtig gültige Aussagen, Korrekturen
+    eingearbeitet, keine Chronologie. Jede Aussage verweist mit [LB x.y] auf ihren
+    Laborbuch-Abschnitt. Nach einem neuen Laborbuch-Eintrag oder einer Revision ist
+    `K1_Stand.md` nachzuziehen (inkl. offener Fragen und Messwert-Anhang).
 - `programme/` enthält die zugehörigen Python-Skripte: je eine Analyse, ein Beweis oder ein
   Messlauf pro Datei. Die meisten Skripte sind eigenständig lauffähig (`python3 programme/<name>.py`)
   und implementieren SHA-256 in Klartext-Form (`rotr`, `S0`/`S1`, `s0`/`s1`, `Ch`, `Maj`, IV/K-Tabellen)
