@@ -1,16 +1,62 @@
 # Analyse der SHA-256-Kompressionsfunktion unter Bitcoin-Randbedingungen
 
-**Arbeitsdokument, Stand 9. August 2026**
-*Ergänzt um Abschnitt 18 (Rückwärtsrechnung), Abschnitt 19 (Nachprüfung),
-Abschnitt 20 (Fortschrittskurve für K1(r)) und Abschnitt 21 (Neutrale Bits
-bei r = 17). Korrekturen aus der Nachprüfung sind an Ort und Stelle
-eingetragen und in 19.2 aufgeführt.*
+**Forschungsergebnis, Stand 18. Dezember 2026**
 
 Untersuchungsgegenstand: SHA-256 auf 32-Byte-Eingabe (hier **K1** genannt) —
 identisch mit dem zweiten Durchlauf des Bitcoin-Double-Hash — sowie mehrere
 eingeschränkte Varianten. Die Notation ist in Abschnitt 0 festgelegt.
 Alle Zahlen in diesem Dokument sind gerechnet, nicht geschätzt. Die zugehörigen
-Programme liegen im Anhang.
+Programme stehen in Anhang A.
+
+## Was hier steht und was nicht
+
+Dieses Dokument führt den **Ergebnisstand**: jede Aussage in ihrer heute
+gültigen Fassung, ohne Entstehungsgeschichte. Wer wissen will, *was gilt*, liest
+hier und sonst nirgends.
+
+Der **Weg dorthin** steht in `Laborbuch.md`: verworfene Anläufe, Nachprüfungen,
+Verifikationsketten, zurückgezogene Schlussfolgerungen samt ihrem früheren
+Wortlaut, und die daraus gezogenen methodischen Lehren. Wer wissen will, *warum
+eine Zahl so und nicht anders lautet* oder *welcher Test sich als blind
+erwiesen hat*, liest dort.
+
+Die Trennung ist strikt:
+
+| | Ergebnisstand (hier) | Laborbuch |
+|---|---|---|
+| Zeitbezug | zeitlos, immer der aktuelle Stand | chronologisch, Einträge bleiben stehen |
+| Korrekturen | **eingearbeitet**, nicht angehängt | vollständig dokumentiert, mit altem Wortlaut |
+| Durchstreichungen, ⚠-Marker, „zurückgezogen" | kommen nicht vor | das ist sein Inhalt |
+| Messwerte | nur gültige | auch überholte, als solche gekennzeichnet |
+
+Wo eine Aussage hier korrigiert oder eingeschränkt wurde, steht ein Verweis der
+Form „(Laborbuch L*n*)". Er ist eine Herkunftsangabe, keine Einschränkung der
+Aussage daneben: Was hier steht, gilt.
+
+**Neue Messergebnisse** gehören inhaltlich in den zugehörigen Abschnitt dieses
+Dokuments. Ein Eintrag im Laborbuch ist zusätzlich fällig, sobald eine Messung
+eine frühere Aussage ändert, einen Anlauf verwirft oder eine Methodenschwäche
+aufdeckt.
+
+## Konkordanz zur früheren Abschnittsnummerierung
+
+Bis zur Trennung trugen beide Inhalte eine gemeinsame Nummerierung 0–25. Ältere
+Zitate schlägt man hier nach:
+
+| früher | jetzt |
+|---|---|
+| 0–13 | unverändert (13.3 Zähler-Artefakt → Laborbuch L1.1) |
+| 14 Was nicht beweisbar ist | 18 |
+| 15 Methodische Lehren | Laborbuch L7 |
+| 16 Offene Fragen, 17 Folgeaufgaben | 19 (erledigte Punkte stehen in ihrem Ergebnisabschnitt) |
+| 18 Rückwärtsrechnung | 14 |
+| 19 Nachprüfung des Dokuments | Laborbuch L2 |
+| 20 Fortschrittskurve | 15 |
+| 21 Neutrale Bits | Laborbuch L3; die Sachfrage beantwortet 16 |
+| 22 CDCL-Kalibrierung | 17; die Verifikationskette 22.5 → Laborbuch L4 |
+| 23 Domänenwissen für CDCL | 19.3 |
+| 24 Revision zu 20/21 | Laborbuch L5; Ergebnis in 15.3, 15.4 und 16.1 |
+| 25 Revision zu 22 | Laborbuch L6; Ergebnis in 17.5 |
 
 ---
 
@@ -116,13 +162,9 @@ und quantifiziert die Kegeltiefe auf 5 Runden.*
 Grad 15–16 bei 32.343–33.093 ANF-Monomen, im Mittel 32.765,7.
 *Beweis: Möbius-Transformation über alle 2¹⁶ Eingaben — erschöpfend.
 Erwartungswert für eine Zufallsfunktion: 32.768 Monome, Grad 16.*
-*Präzisierung (Nachprüfung 19.1).* Frühere Fassungen nannten den Bereich
-32.540–32.840. Dieser Wert stammt aus **sechs Stichprobenbits** (0, 7, 63, 127,
-200, 255), nicht aus allen 256 Ausgabebits; `k1_1_formel.py` misst genau diese
-sechs. Die Stichprobe ist exakt reproduziert (Bit 0 → 32.540, Bit 255 → 32.840).
-Über alle 256 Bits ist der Bereich weiter: **32.343–33.093 bei Mittel 32.765,7**,
-weiterhin auf Zufallsniveau (Erwartung 32.768). Die Aussage des Satzes ändert
-sich nicht, ihr Geltungsbereich schon.
+*Geltungsbereich:* Der Bereich 32.343–33.093 gilt über alle 256 Ausgabebits.
+`k1_1_formel.py` misst sechs Stichprobenbits (0, 7, 63, 127, 200, 255) und
+liefert dafür 32.540–32.840 (Laborbuch L2.1).
 
 **Satz 10 (Abzählschranke).** Fast alle Funktionen mit 81 Mintermen aus 65.536
 benötigen ≥ 60 Gatter.
@@ -141,12 +183,11 @@ affine Transformation existiert:*
 | Nichtlinearität | 1924 | 1929 | 1925 | 1931 | 1927 |
 
 *Zusätzlich: 5001 Bit-Permutationen geprüft, null Treffer.*
-*Zwei Präzisierungen (Nachprüfung 19.1):* Frühere Fassungen listeten die Werte
-aufsteigend sortiert (1924, 1925, 1927, 1929, 1931) in der Reihenfolge der
-p-Liste, was eine falsche Zuordnung nahelegte. Die Wertemenge ist unverändert,
-die Zuordnung steht oben. Ferner wird die Nichtlinearität in `k1_transform.py`
-auf einer **12-Bit-Restriktion** gemessen (NB = 12, also 4096 Eingaben), nicht
-auf vollem K1-1; die Maximalnichtlinearität dieses Raums liegt bei 2048.
+*Messbasis:* Die Nichtlinearität wird in `k1_transform.py` auf einer
+**12-Bit-Restriktion** gemessen (NB = 12, also 4096 Eingaben), nicht auf vollem
+K1-1; die Maximalnichtlinearität dieses Raums liegt bei 2048. Die Zuordnung der
+Werte zu p steht in der Tabelle; eine frühere Fassung listete sie sortiert
+(Laborbuch L2.1).
 
 ---
 
@@ -667,17 +708,16 @@ K1 wurde vollständig auf Bitebene als And-Inverter-Graph (AIG) und als XAIG
 | XAIG + CSA, K1-1 | 50.954 | 42.094 | 93.048 | 53,0 % |
 | **XAIG, AND-minimaler Übertrag** | **21.398** | 85.208 | 106.606 | — |
 
-Die letzte Zeile ist nicht über die Gesamtzahl vergleichbar, sondern über die
-**AND-Zahl** — siehe 9.8.
-
-> **Korrektur (22.5).** Die Tabelle mischt zwei Quellen: die Zeilen „AIG-Basis"
-> und „XAIG (native XOR)" stammen aus `xaig.py`, die Zeile „AND-minimaler
-> Übertrag" aus `auftrag_1_2.py`. Beide Skripte bauen verschiedene Graphen,
-> die Zahlen sind daher **nicht untereinander vergleichbar**. In
-> `auftrag_1_2.py`s eigenem Rahmen misst die OR-Übertragsform 53.448 AND +
-> 53.769 XOR = **107.217** gegen 106.606 der AND-minimalen Form — diese ist
-> also nicht 8 % größer, sondern geringfügig kleiner. Die AND-Zahlen selbst
-> (49.265 bzw. 21.398) sind je für sich korrekt und unabhängig bestätigt.
+**Lesart der Tabelle.** Die ersten vier Zeilen stammen aus `xaig.py`, die
+letzte aus `auftrag_1_2.py`; beide Skripte bauen **verschiedene Graphen**, ihre
+Gesamtzahlen sind daher nicht untereinander vergleichbar. Vergleichbar ist die
+letzte Zeile nur über die **AND-Zahl** (siehe 9.8) und innerhalb des eigenen
+Rahmens von `auftrag_1_2.py`: dort misst die OR-Übertragsform 53.448 AND +
+53.769 XOR = **107.217** gegen 106.606 der AND-minimalen Form, diese ist also
+geringfügig kleiner statt größer. Die AND-Zahlen selbst (49.265 bzw. 21.398)
+sind je für sich korrekt und unabhängig bestätigt. Eine frühere Fassung stellte
+98.899 gegen 106.606 und zog daraus eine Folgerung, die die Zahlen nicht tragen
+(Laborbuch L4).
 
 **Befund:** Rund die Hälfte aller Knoten sind XOR. Im reinen AIG kostet jedes
 XOR drei AND-Knoten, im XAIG einen. Die Halbierung folgt also aus der
@@ -810,7 +850,7 @@ nur über eine Wortformel. Zusätzlich wurde die AND-minimale Maj-Form in einer
 vollständigen SHA-256-Referenzimplementierung gegen `hashlib` geprüft
 (vier Testvektoren, inkl. Mehrblock).
 
-**Verschärfung von Lehre 6.** Die beiden Maj-Formen kosten in der
+**Verschärfung zur Metrikabhängigkeit** (Laborbuch, Lehre 6). Die beiden Maj-Formen kosten in der
 Wortoperations-Metrik **identisch** (je 4 Operationen) und in der AND-Metrik
 **Faktor 3**. Das ist ein schärferes Beispiel als die Ch-Form aus 9.2, wo der
 Unterschied nur 1–2 % betrug.
@@ -838,8 +878,8 @@ Nachbau der vergleichbaren Variante:
 unabhängiger Konstruktion. Der Graph wurde zusätzlich knotenweise gegen eine
 Referenzkompression simuliert.
 
-Damit ist die Werkzeugkette gegen einen externen Standard validiert — die
-Positivkontrolle aus Lehre 2, angewandt auf das Messinstrument selbst. Die
+Damit ist die Werkzeugkette gegen einen externen Standard validiert — eine
+Positivkontrolle (Laborbuch, Lehre 2), angewandt auf das Messinstrument selbst. Die
 Differenz von 1.175 AND (5,2 %) zwischen beiden Varianten ist die Ersparnis
 durch festes Padding und konstanten IV.
 
@@ -1074,16 +1114,9 @@ RX-Propagation durch die modulare Addition, gemessen an 200.000 Paaren:
 | 16 | 0,2496 | 0,2500 |
 
 Übereinstimmung mit der Theorie — die bekannte ARX-RX-Eigenschaft ist
-reproduziert.
-
-**Korrektur (Nachprüfung 19.1).** Frühere Fassungen nannten hier 0,6250 /
-0,4375 / 0,2812 / 0,2510. Nur der letzte Wert war richtig. Die Zahlen stammten
-aus einer fehlerhaften Kommentarzeile in `rx_analyse.py` („für r=1 liegt die
-Wahrscheinlichkeit bei ~0.625"); das Skript selbst gibt die obigen Werte aus.
-Sie widersprachen zudem Abschnitt 8.1, wo dieselbe Größe mit 0,3749 korrekt
-angegeben ist. Unabhängig nachgemessen: 0,3756 / 0,3107 / 0,2677 / 0,2521.
-Die Schlussfolgerung von Abschnitt 12 ist unberührt — sie hängt an 12.2 und
-12.3, nicht an dieser Tabelle.
+reproduziert. Unabhängig nachgemessen: 0,3756 / 0,3107 / 0,2677 / 0,2521; der
+Wert für r = 1 stimmt mit den 0,3749 aus 8.1 überein. Eine frühere Fassung
+nannte hier andere Zahlen (Laborbuch L2.2).
 
 ### 12.2 Der entscheidende Test
 
@@ -1214,260 +1247,9 @@ der tatsächliche Minimalabstand einer Stichprobe bestimmen und gegen die
 Kugelpackungsvorhersage halten. Das prüft die Gleichverteilungsannahme
 empirisch.
 
-### 13.3 Methodenwarnung aus einem eigenen Fehlversuch
-
-Ein Durchlauf zur Erzeugung gültiger Eingaben lieferte scheinbar dramatische
-Struktur: Rang 28 statt 200, mittlerer Hamming-Abstand 13,93 statt erwarteter
-128,0.
-
-**Das war ein Artefakt der Stichprobenerzeugung.** Die Eingaben wurden als
-aufsteigende Zähler `1, 2, 3, …` in 32-Byte-Darstellung gebildet; alle Treffer
-lagen unter 2¹⁷, sodass die oberen 239 Bit durchgehend null waren. Der
-niedrige Rang war eine Eigenschaft des Zählers, nicht von SHA-256.
-
-Unberührt davon blieb der einzige nichtlineare Test (Wirkung von Differenzen
-gültiger Paare auf zufälligen Basiswerten): −0,09 σ gegen −0,94 σ der
-Kontrollgruppe — kein Effekt.
-
-**Lehre:** Die Erzeugungsvorschrift der Stichprobe ist Teil des Experiments.
-Ein Zähler ist keine Zufallsquelle.
-
 ---
 
-## 14. Was nicht beweisbar ist
-
-**Nichtexistenz einer kleineren Schaltung im Bereich 60–747 Gatter.** Dies
-erfordert superlineare untere Schranken für explizite Funktionen — ein offenes
-Problem der Komplexitätstheorie. Der Weltrekord liegt bei ~3,01n, für 16
-Eingänge also unter 50 Gattern.
-
-Exakte SAT-Synthese kann „keine Schaltung mit ≤ g Gattern" beweisen, praktisch
-nur bis g ≈ 10 — unterhalb der Abzählschranke von 60 und damit ohne
-Neuigkeitswert.
-
-**Nichtexistenz eines Urbilds von H = 0.** Nur als Erwartungswert bestimmbar:
-Ohne die Relation W₀ ≡ −σ₀(W₁) existiert erwartungsgemäß 1 Lösung; die Relation
-entfernt 32 Bit Suchraum und senkt die Erwartung auf 2⁻³². Das System wird also
-mit Wahrscheinlichkeit ~1−2⁻³² unerfüllbar — durch Abzählung, nicht durch
-Kryptanalyse.
-
----
-
-## 15. Methodische Lehren
-
-1. **Kontrollgruppe ist nicht optional.** Bei jeder Suchmethode dieselbe Suche
-   auf Zufallsdaten mitlaufen lassen. Ohne sie ist eine Trefferquote nicht
-   interpretierbar. Dies hätte die historische >70-%-Beobachtung sofort erklärt.
-
-2. **Positivkontrolle einbauen.** Lawineneffekt und Bit-Bias erkannten die
-   degenerierte Variante (K = 0) nicht — die Tests waren blind für Symmetrien.
-   Erst der Rotationstest bestand seine eigene Positivkontrolle.
-
-3. **Cube-Summen liefern nur untere Schranken.** Bei 25 Cubes wurden 21 Bits mit
-   Grad ≥4 gefunden, bei 800 Cubes 175. Der niedrige Wert war Messartefakt.
-
-4. **Identische Abtastung für alle Kandidaten.** Ein scheinbarer Effekt
-   (Kubikwurzeln z = +1,07 in K1-1) verschwand bei gleicher Abtastung.
-
-5. **Sparsamkeitsdruck kleiner als das Nutzsignal halten.** Ein Druck von
-   0,0008/Knoten bei einem Signalunterschied von 0,0006 lehrt die Evolution,
-   kleine statt gute Formeln zu bevorzugen.
-
-6. **Minimalität ist metrikabhängig — und der Unterschied kann Faktor 3
-   betragen.** Die beiden Maj-Formen kosten in Wortoperationen identisch
-   (je 4) und in AND-Gattern Faktor 3 (3 gegen 1). Ch mit 3 statt 4
-   Wortoperationen ist auf Gatterebene 1–2 % *größer*. Carry-Save spart
-   Latenz und kostet Gatter. Eine Optimierungsaussage ohne Angabe der
-   Kostenmetrik ist keine Aussage.
-
-7. **Mittelungsbereich vor der Messung festlegen.** Der Quadratwurzel-Befund
-   entstand, weil über genau die vier Runden gemittelt wurde, in denen ein
-   Artefakt wirkt. Über 8 oder 16 Runden verschwindet er.
-
-8. **Entartungen zwischen Parametern prüfen.** Zwei Konstantensätze aus
-   derselben Bildungsvorschrift können identische Werte enthalten. Die
-   Differenz betrug hier 4,71 Sigma — mehr als jeder echte Effekt der Messreihe.
-
-9. **Die Erzeugungsvorschrift der Stichprobe ist Teil des Experiments.**
-   Ein aufsteigender Zähler als Eingabequelle erzeugte scheinbar dramatische
-   Struktur (Rang 28 statt 200), die vollständig aus der Zählerform stammte
-   (Abschnitt 13.3). Zufallsquelle statt Zähler.
-
-10. **Repräsentation vor Heuristik.** Die 50-%-Reduktion des Graphen kam
-   nicht aus Rewriting-Heuristiken, sondern aus der Wahl der richtigen
-   Darstellung (XAIG statt AIG für eine XOR-lastige Funktion).
-
-11. **Ephemere Mini-Batches statt fixem Holdout.** Auswendiggelerntes pflanzt
-   sich nicht fort; Generalisierung wird in die Fitness eingebaut.
-
-12. **Die naheliegende Ursache ist nicht die richtige.** Die Bitebenen-Kopplung
-   wurde zunächst den Rechtsschiften zugeschrieben. Der faktorielle Test
-   (18.6) zeigt: Schift und Rotation sind ununterscheidbar, entscheidend ist
-   allein die Richtung. Eine Ursachenvermutung ohne Variantentest ist eine
-   Vermutung.
-
-13. **Jede Lösung braucht eine Probe im eigenen Modell.** Der Löser in 18.4
-   lieferte ein plausibles Endergebnis aus einer falschen Rechnung. Aufgefallen
-   ist es nur, weil die linearisierte Lösung im linearisierten Modell geprüft
-   wurde — ein Test, der bei korrektem Löser trivial besteht und deshalb leicht
-   weggelassen wird.
-
-14. **Kommentare im eigenen Code sind keine Messwerte.** Tabelle 12.1 übernahm
-   eine falsche Kommentarzeile statt der danebenstehenden Skriptausgabe
-   (19.2). Zahlen gehören aus dem Programmlauf ins Dokument, nicht aus der
-   Prosa daneben.
-
-15. **Gierige Suche auf der falschen Granularität ist schlechter als eine
-   feste Reihenfolge.** Bitweise Auswahl fand bei r = 17 eine Ratemenge von 73
-   statt 64 Bits (20.4), weil der Propagationsgewinn erst beim vollständigen
-   Wort anfällt und eine myopische Auswahl ihn nicht kommen sieht. Vor jeder
-   Heuristik ist zu klären, in welchen Quanten das Nutzsignal überhaupt
-   auftritt.
-
-16. **Erfüllbar konstruierte Instanzen messen Struktur, nicht Machbarkeit.**
-   In Abschnitt 20 ist die Lösung bekannt und wird beim Raten verwendet; es
-   gibt keine Rückverfolgung. g(r) ist deshalb eine untere Schranke für den
-   Suchaufwand und keine Laufzeit. Das ist gewollt — aber es muss dabeistehen.
-
-17. **Eine einzelne SAT-Laufzeit ist kein Messwert.** Der erste Anlauf zu 22.4
-   verglich je eine Instanz je Zelle und leitete daraus eine Rangfolge ab. Bei
-   r = 18 streut dieselbe Kodierung über Instanzen um Faktor 32, während das
-   Maschinenrauschen bei 0,7–1,8 % liegt (22.5). Wiederholungsläufe auf
-   derselben Datei helfen nicht — sie messen nur das Rauschen. Nötig sind
-   viele Instanzen und eine Rangstatistik. Verschärfend: bei r = 17 ist die
-   Verteilung noch eng (Faktor 2–4); die Schwerschwänzigkeit entsteht erst
-   beim Übergang zu r = 18, also genau dort, wo gemessen wurde.
-
-18. **Zensierte Werte sind keine Gleichheit.** Aus „alle drei Varianten
-   erreichen bei r = 19 den Timeout" folgt nur T > 600 s für jede — nicht,
-   dass ihre Reichweite gleich ist. Ein Timeout ist eine Schranke, kein Wert;
-   wer ihn wie einen Messwert verrechnet, erzeugt Übereinstimmungen, die es
-   nicht gibt.
-
-19. **Varianten müssen beweisen, dass sie Varianten sind.** Drei Kodierungen
-   wurden als die Verdrahtungen aus 9.1 ausgegeben, ohne dass das geprüft war;
-   tatsächlich fehlten strukturelles Hashing und die Zerlegung der Maj (22.5).
-   Der Nachweis kostete wenig — Gatterzahlen gegen die Referenz und g(r) je
-   Variante — und hätte den ganzen Fehldurchgang erspart.
-
----
-
-## 16. Offene, erreichbare Fragen
-
-- **Schaltungsminimierung im Bereich 60–747.** Cut-Rewriting auf dem bestehenden
-  Graphen; realistisch 20–40 % zusätzliche Reduktion, semantikerhaltend.
-- ~~Absicherung des Quadratwurzel-Befunds~~ — **erledigt**, als Artefakt
-  aufgeklärt (Abschnitt 5.1). Damit ist kein Befund des Tages mehr offen,
-  der eine Kontrollgruppe überlebt hätte.
-- **Rundenreduziertes SHA-256.** Forschungsfront: Kollisionen bis Runde 31,
-  Preimages bis 17–18, semi-free-start bis 38. Volle 64 Runden in keiner
-  Disziplin angetastet.
-
-- ~~Rückwärtsrechnung von K1~~ — **bearbeitet** (Abschnitt 18). Deterministisch
-  über alle 64 Runden; die Sperre ist auf den Richtungskonflikt zwischen
-  Übertrag und linearer Schicht lokalisiert und beziffert (Satz I).
-- ~~Neutrale Bits bei r = 17~~ — **erledigt, mit umgekehrtem Vorzeichen**
-  (Abschnitt 21, revidiert in Abschnitt 24). Der Flip-Test ergab null von 64;
-  er kann eine überdimensionierte Ratemenge jedoch grundsätzlich nicht
-  erkennen (24.2). Ohne Beschränkung auf Nachrichtenbits gilt g\*(17) = 32:
-  der Sprung **war** ein Messartefakt.
-- ~~Gemeinsame Neutralität von Bitpaaren bei r = 17~~ — **erledigt**
-  (Abschnitt 21.5), **Schlussfolgerung zurückgezogen** (24.2): 0 von 20.160
-  ist der Erwartungswert des Nullmodells, keine Bestätigung zweiter Ordnung.
-- ~~CDCL gegen Guess-and-Determine~~ — **erledigt** (Abschnitt 22). CaDiCaL
-  und Kissat lösen r = 18 in ~109 s, scheitern beide an r = 19 innerhalb
-  600 s — deckungsgleich mit der Literaturfront und deutlich unterhalb der
-  strukturellen Reichweite r = 23 aus Abschnitt 24.
-- **Darstellungsvarianz bei r = 18.** Abschnitt 25 hat sie bei r = 17 mit
-  Faktor 1,4–4,3 vermessen; bei r = 18 fehlt sie. Solange sie fehlt, ist der
-  Faktor 32 aus 22.4 nicht als Instanzeffekt belegt. Direkt messbar mit
-  `k1_v4_permutation.py --r 18`.
-- **Ratemengen über Zustandswörtern.** Abschnitt 24 hat die Beschränkung auf
-  W₀…W₇ aufgehoben und mit W₁₆…W₍ᵣ₋₁₎ 32 Bit je Runde gespart. Ob eine dritte
-  Wahl unter 32·(r−16) kommt, ist offen und mit demselben Werkzeug messbar.
-- **Variante T mit schrittweise wiedereingesetzten Rechtsrotationen.** Die
-  Reichweitentabelle in 18.8 sagt eine Klippe voraus. Direkt messbar wäre, ob
-  ein Fensterlöser mit w+1 Ebenen die vorhergesagten Kosten trifft.
-- **r = 19 mit verifizierten Kodierungen.** Die einzige noch offene Hälfte von
-  17.4. Bisherige r = 19-Werte stammen aus fehlerhaften Kodierungen und waren
-  zensiert; ein Lauf mit deutlich größerem Zeitbudget würde die
-  Reichweitenfrage tatsächlich beantworten (22.4).
-- **Domänenwissen für CDCL.** Geprüft und nach Wert geordnet in
-  **Abschnitt 23**: Σ⁻¹-Klauseln und Modell-Migration mit konstruierten
-  Zielen sind die tragfähigen Punkte.
-
-**Nicht erreichbar über diese Wege:** ein Angriff auf volles SHA-256 oder
-Bitcoin-Mining. Preimage-Attacken auf reduzierte Runden lassen sich nicht
-verketten, weil beide Teilangriffe ihren Treffpunkt frei wählen müssen, um
-zu funktionieren — verkettet verliert der zweite genau diese Freiheit.
-
----
-
-## 17. Ausblick: konkrete Folgeaufgaben
-
-Nach Wert geordnet. Die Punkte 1–3 der ursprünglichen Aufgabenliste sind
-abgearbeitet (Abschnitte 9.7 bis 9.10).
-
-### 17.1 ~~Der erste Hash-Durchlauf~~ — erledigt (Abschnitt 10)
-
-Erledigt: Abschnitt 10 definiert und vermisst K0. Satz 8 ist als bekannter
-ASIC-Early-Exit eingeordnet.
-
-**Offen bleibt** die vollständige Erschöpfung des 2³²-Raums (~1,7 Stunden
-Rechenzeit) und die exakte ANF von K0, die bei 32 freien Bits nicht mehr per
-Möbius-Transformation über den ganzen Raum berechenbar ist.
-
-### 17.2 ~~Linearisierte Nachrichtenexpansion~~ — erledigt (Abschnitt 11)
-
-Erledigt: Minimalgewicht 467 für beide Codes, 3.749 Iterationen ohne
-Verbesserung. **Offen bleibt** ein exakter Beweis der Minimalität — dafür wären
-Brouwer-Zimmermann-Schranken nötig, die erheblich mehr Rechenzeit erfordern.
-
-### 17.3 ~~Werkzeugkette gegen die Forschungsfront kalibrieren~~ — erledigt (Abschnitte 20 und 22)
-
-Die Kodierung liegt vor und ist verifiziert (`k1_sat_kodierung.py`,
-Abschnitt 20.1). Abschnitt 20 misst die Fortschrittskurve ohne externen
-Solver über die eigene Propagationsmaschine (Guess-and-Determine). Abschnitt
-22 liefert die zunächst fehlende zweite Hälfte: die Messung gegen einen
-echten externen CDCL-Solver (CaDiCaL, Kissat, über PySAT statt Solver-Binary
-auf dem PATH). Ergebnis: 18 Runden lösbar, 19 nicht innerhalb 600 s —
-deckungsgleich mit der Literaturfront.
-
-Zur Einordnung der Literaturfront: praktische SAT-Preimages reichen bis
-17–18 Runden (19 abgeschwächt), praktische Kollisionen bis 31 Runden.
-Theoretische MITM- und Biclique-Preimages reichen bis etwa 45 Schritte, aber
-mit Komplexität knapp unter 2²⁵⁶ und damit ohne nennenswerten Gewinn
-gegenüber Brute Force.
-
-### 17.4 Die Prognose aus 9.11 messen — teilweise erledigt (Abschnitt 22.4)
-
-Dort steht „null bis eine Runde" als erwarteter Effekt der kleineren CNF auf
-die erreichbare Rundenzahl.
-
-**Für r = 18 beantwortet:** drei Verdrahtungsvarianten über eine Spanne von
-24.579 bis 48.119 Variablen lösen sämtlich durchgehend, und im gepaarten
-Test über 10 Instanzen und zwei Solver ist kein Zeitunterschied signifikant.
-Die Kodierungsgröße verschiebt nichts.
-
-**Offen bleibt r = 19.** Dafür existieren nur Messungen mit den vor der
-Verifikation fehlerhaften Kodierungen, und diese waren zensiert (Timeout).
-Die eigentliche Reichweitenfrage ist damit unbeantwortet; sie zu schließen
-kostet einen Lauf mit deutlich größerem Zeitbudget (22.5).
-
-### 17.5 Positionsvariante von K1-1
-
-Die bisherigen K1-1[p] variieren den **Füllwert** bei gleichbleibender Lage der
-freien Bits in W₇. Abschnitt 6 führt die Restsymmetrie gerade auf diese Lage
-zurück.
-
-Eine Variante mit den freien Bits in **W₀** trennt Eigenschaft von SHA-256 und
-Eigenschaft der Einschränkung sauber und liefert eine zweite erschöpfend
-prüfbare Instanz.
-
-
----
-
-## 18. Rückwärtsrechnung: Reparametrisierung über W₄₈…W₆₃
+## 14. Rückwärtsrechnung: Reparametrisierung über W₄₈…W₆₃
 
 Der Ausgangspunkt dieses Abschnitts ist die Frage, wie weit sich K1 vom
 bekannten Endzustand her deterministisch zurückrechnen lässt. Satz 3 liefert
@@ -1477,7 +1259,7 @@ Rundenfunktion, sondern in der Nachrichtenexpansion.
 
 Alle Aussagen dieses Abschnitts sind gegen `hashlib` verifiziert.
 
-### 18.1 Schedule-Inversion und Bijektion
+### 14.1 Schedule-Inversion und Bijektion
 
 Die Expansion ist exakt umkehrbar:
 
@@ -1502,7 +1284,7 @@ ist eine **Bijektion auf 512 Bit**.
 durchgehend deterministisch, und die gesamte Schwierigkeit kondensiert in eine
 einzige Bedingung statt in eine über die Runden verteilte Kette.
 
-### 18.2 Satz G — deterministische Rückwärtstiefe
+### 14.2 Satz G — deterministische Rückwärtstiefe
 
 **Satz G.** Bei fester Wahl von W₄₈…W₆₃ ist der Rückwärtslauf über alle
 **64 Runden** eine Funktion, keine Suche. Es existiert kein Verzweigungspunkt.
@@ -1521,7 +1303,7 @@ h  = T₁ − Σ₁(e) − Ch(e,f,g) − Kₜ − Wₜ
 über alle 64 Runden gegen die vorwärts protokollierte Zustandskette: null
 Abweichungen.*
 
-### 18.3 Wo die Bedingung entsteht
+### 14.3 Wo die Bedingung entsteht
 
 Nach der Reparametrisierung bleibt genau **eine** Bedingung übrig:
 W₈…W₁₅ = Padding, 256 Bit.
@@ -1537,7 +1319,7 @@ Früher Abbruch nach Schritt 33 statt 48 spart höchstens Faktor **1,45**. Das
 ist die gesamte Ausbeute der Reparametrisierung an Rechenzeit; an der
 Komplexität von 2²⁵⁶ ändert sie nichts.
 
-### 18.4 Die linearisierte Padding-Bedingung — Bilanz negativ
+### 14.4 Die linearisierte Padding-Bedingung — Bilanz negativ
 
 Ersetzt man in der Rückwärtsrekursion die modulare Subtraktion durch XOR, wird
 die Bedingung ein GF(2)-System und ist exakt lösbar.
@@ -1561,13 +1343,7 @@ Diese exakten Lösungen, in **echter** modularer Arithmetik ausgewertet:
 jede einzelne Position bei 49–51 % in beiden Gruppen. Die exakte Lösung des
 linearisierten Systems ist genau so gut wie Raten.
 
-*Methodischer Hinweis:* Ein erster Durchlauf lieferte dasselbe Ergebnis mit
-einem fehlerhaften Löser (Rücksubstitution in absteigender statt aufsteigender
-Pivotreihenfolge). Die Probe im linearisierten Modell schlug fehl und deckte
-den Fehler auf. Ohne diese Probe wäre ein richtiges Ergebnis aus einer falschen
-Rechnung entstanden.
-
-### 18.5 Satz H — Reichweite der Linearisierung
+### 14.5 Satz H — Reichweite der Linearisierung
 
 **Satz H.** Das linearisierte Modell folgt der echten Rückwärts-Schedule
 **genau einen Schritt weit.**
@@ -1592,7 +1368,7 @@ Eingabe-Bitebenen** ab. Bei einer T-Funktion wären es genau eine. Die
 Bitebenen-Kopplung entsteht dadurch, dass σ₀ und σ₁ Information nach unten
 bewegen und damit verdorbene hohe Bits in niedrige Positionen ziehen.
 
-### 18.6 Faktorieller Test — Schift, Rotation oder Übertrag?
+### 14.6 Faktorieller Test — Schift, Rotation oder Übertrag?
 
 Die naheliegende Vermutung, die Rechtsschifte (>>3, >>10) seien die Ursache,
 ist **falsch**. Getestet wurden drei Bauarten von σ bei sonst identischer
@@ -1629,7 +1405,7 @@ vorhanden wie bei SHA-256. Trotzdem löst der Ebenen-Löser B3 exakt, weil
 von Ebene p sind alle Überträge aus den Ebenen < p bereits festgelegt, also
 Konstanten statt Unbekannte.
 
-### 18.7 Variante T — vollständige Rückwärtslösung
+### 14.7 Variante T — vollständige Rückwärtslösung
 
 **Aufbau.** Alle vier linearen Schichten (σ₀, σ₁, Σ₀, Σ₁) verwenden
 Linksschifte statt Rechtsrotationen. Unverändert bleiben: acht Register,
@@ -1660,7 +1436,7 @@ Artefakt der Variante, kein Befund über SHA-256. Als Ziel wurde daher der
 Variantenhash einer Zufallsnachricht gewählt, für den ein Urbild
 nachweislich existiert.
 
-### 18.8 Satz I — was eine Rechtsbewegung kostet
+### 14.8 Satz I — was eine Rechtsbewegung kostet
 
 **Abwärtsreichweite:** um wie viele Bitebenen kann eine Änderung auf
 Eingabeebene j eine Ausgabeebene p < j noch beeinflussen. Reichweite 0
@@ -1692,7 +1468,7 @@ Bemerkenswert ist die Asymmetrie: σ₁ allein bleibt bis Schritt 12 bei 19 und
 sättigt erst über die volle Schedule; σ₀ allein sättigt nach vier Schritten.
 Die Kopplung beider sättigt nach drei — schneller als jede Einzelkomponente.
 
-### 18.9 Einordnung
+### 14.9 Einordnung
 
 **Was gewonnen ist.** Eine benannte, bezifferte Ursache:
 
@@ -1720,74 +1496,33 @@ nicht als Diffusionshindernis, sondern als **Richtungssperre**.
 
 ---
 
-## 19. Nachprüfung des Dokuments
+## 15. Fortschrittskurve für K1(r): Guess-and-Determine
 
-Unabhängige Nachrechnung ausgewählter Aussagen mit einer zweiten, getrennt
-geschriebenen SHA-256-Implementierung (Konstanten aus den Primzahlen
-hergeleitet, gegen `hashlib` an 200 Zufallseingaben validiert). Nicht die
-Skripte des Anhangs nachgeführt, sondern parallel gerechnet.
-
-### 19.1 Bestätigt
-
-| Aussage | Prüfung | Ergebnis |
-|---|---|---|
-| Satz 1 (Padding) | direkt | ✓ |
-| Satz 2 (W₁₆ = 0, und nur W₁₆) | 2000 Fälle | ✓ |
-| Satz 3 (alle acht State₆₄-Werte) | direkt | ✓ |
-| Satz 4 (0xfc08884d / 0x98c7e2a2) | direkt, Affinität stichprobenhaft | ✓ |
-| Satz 5 (15 Ch- / 17 Maj-Bits) | direkt | ✓ |
-| Satz 6 (Runde 7: genau ein Zustand) | 256 Eingaben | ✓ |
-| Satz 8 (H₇ = e₆₁ + IV₇) | 500 Fälle | ✓ |
-| Satz E (0 Kollisionen auf 256 Bit) | erschöpfend, 2¹⁶ | ✓ |
-| Trunkierung 16/20/24/28/32 Bit | erschöpfend | 24092 / 1978 / 126 / 8 / 1 — exakt |
-| 81 gültige Werte (≥ 10 Nullbits) | erschöpfend | ✓ |
-| Satz 9, Bit 0 → 32.540 Monome, Grad 16 | Möbius über 2¹⁶ | ✓ |
-| 9.7 AND-minimale cy- und Maj-Form | erschöpfend, 8 Belegungen | ✓ |
-| Σ₁-Polynom, beide Inversen, Probe C·C⁻¹ ≡ 1 | direkt | ✓ |
-| Rang aller vier Sigma-Funktionen | Gauß | 32/32 |
-| 11.2 Minimalgewicht-Codewort | Einzelbit-Suche über 32 Positionen | **467**, 44 aktive Wörter, Profil 1/466 |
-
-Das Minimalgewicht 467 wird vom Einzelbit an Position 15 in W₀ erreicht.
-
-### 19.2 Abweichungen und Korrekturen
-
-| Fundstelle | Art | Behandlung |
-|---|---|---|
-| Tabelle 12.1 | drei von vier Werten falsch | korrigiert, siehe 12.1 |
-| Σ₀-Hexwert 0x20080400 | Tippfehler, Bit 29 statt 30 | korrigiert zu 0x40080400 in 7.4 und Messwerttabelle |
-| Satz 11, Zuordnung der Nichtlinearitäten | sortiert statt zugeordnet | Tabelle ergänzt |
-| Satz 9, Bereich 32.540–32.840 | Geltungsbereich zu weit angegeben | präzisiert |
-| Tabelle 9.1, Gesamtgatterzahlen | zwei Quellen (`xaig.py`, `auftrag_1_2.py`) in einer Tabelle verglichen | Hinweis in 9.1 ergänzt, Herleitung in 22.5 |
-
-Die Polynomschreibweise x³⁰ + x¹⁹ + x¹⁰ war stets korrekt, ebenso das Inverse
-0xcbd1a68d; `ring_analyse.py` rechnet mit `1<<30`. Betroffen war nur die
-Hex-Darstellung im Fließtext.
-
-**Einordnung.** Keine der Korrekturen berührt eine Schlussfolgerung. Drei sind
-Darstellungsfehler, eine ist eine Geltungsbereichsangabe. Bemerkenswert ist
-allein Tabelle 12.1: dort wurde ein **falscher Kommentar im eigenen Skript** in
-das Dokument übernommen, obwohl die Skriptausgabe daneben richtig war und
-Abschnitt 8.1 den korrekten Wert bereits enthielt.
-
-
----
-
-## 20. Fortschrittskurve für K1(r): Guess-and-Determine
-
-Abschnitt 18 hat die Rückwärtsmechanik geklärt und die Sperre lokalisiert.
-Offen blieb die quantitative Frage: **wie wächst der Aufwand pro zusätzlicher
-Runde?** Dieser Abschnitt beantwortet sie für ein Guess-and-Determine-Verfahren.
+Abschnitt 14 hat die Rückwärtsmechanik geklärt und die Sperre lokalisiert.
+Dieser Abschnitt beantwortet die quantitative Anschlussfrage: **wie wächst der
+Aufwand pro zusätzlicher Runde?**
 
 Gemessen wird nicht Lösungszeit, sondern
 
-> **g(r)** = Zahl der Nachrichtenbits, die geraten werden müssen, bis
+> **g(r)** = Zahl der Bits, die geraten werden müssen, bis
 > Constraint-Propagation den gesamten Rest bestimmt.
 
 Die Kostenschranke ist 2^g(r) Propagationsläufe. Der Vorzug dieser Größe: Sie
 ist auch dort noch messbar, wo eine vollständige Suche längst abbricht. Formal
 ist g(r) die Größe eines starken Backdoors bezüglich Unit-Propagation.
 
-### 20.1 Kodierung und ihre Verifikation
+**Die Ratemenge ist Teil der Messgröße.** g(r) hängt davon ab, über welchen
+Variablen geraten werden darf. Dieses Dokument nennt
+
+| Symbol | Ratemenge |
+|---|---|
+| g(r) | nur Nachrichtenbits W₀…W₇ (256 Bit) |
+| **g\*(r)** | Expansionswörter W₁₆…W₍ᵣ₋₁₎ — die kleinere, hier maßgebliche Menge |
+
+Die Einschränkung auf W₀…W₇ war in einer früheren Fassung stillschweigend und
+hat die Kurve um genau ein Wort zu hoch angesetzt (Laborbuch L5).
+
+### 15.1 Kodierung und ihre Verifikation
 
 Tseitin-Kodierung der auf r Runden reduzierten Kompressionsfunktion, zwei
 Modelle:
@@ -1799,7 +1534,7 @@ Modelle:
 
 Jede modulare Addition ist bitgenau mit Übertragsvariablen modelliert
 (s = a⊕b⊕c, cy = Maj(a,b,c)) — kein XOR-Ersatz, im Unterschied zur
-Linearisierung aus 18.4.
+Linearisierung aus 14.4.
 
 Drei Korrektheitsnachweise, alle bestanden:
 
@@ -1820,7 +1555,7 @@ Drei Korrektheitsnachweise, alle bestanden:
 | 64 | block | 75.186 | 328.856 |
 | 64 | k1 | 71.480 | 312.988 |
 
-### 20.2 Propagation ohne Raten
+### 15.2 Propagation ohne Raten
 
 Was folgt allein aus dem Zielhash, ohne ein einziges geratenes Bit?
 
@@ -1851,35 +1586,60 @@ Der Übergang bei r = 17 ist scharf: Dort greift die Expansion, die
 Rückwärtswelle stößt auf ein unbekanntes W₁₆, und die Propagation bricht ab.
 Ab r = 18 bestimmt sie **kein einziges** Nachrichtenbit mehr.
 
-### 20.3 Die Kurve
+### 15.3 Die Kurve
 
-Rateordnung wortweise, W₀ zuerst:
+Ratemenge über den Expansionswörtern W₁₆…W₍ᵣ₋₁₎, Rateordnung wortweise:
 
-| r | 9–16 | 17 | 18 | 19 | 20 | 21 | 22 | ≥ 23 |
+| r | ≤ 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 |
+|---|---|---|---|---|---|---|---|---|---|
+| **g\*(r)** | **0** | 32 | 64 | 96 | 128 | 160 | 192 | **224** | 256 |
+| Kosten | 2⁰ | 2³² | 2⁶⁴ | 2⁹⁶ | 2¹²⁸ | 2¹⁶⁰ | 2¹⁹² | 2²²⁴ | 2²⁵⁶ |
+| Ersparnis | — | 2²²⁴ | 2¹⁹² | 2¹⁶⁰ | 2¹²⁸ | 2⁹⁶ | 2⁶⁴ | 2³² | keine |
+
+> **g\*(r) = 32 · (r − 16) für 16 ≤ r ≤ 23**, ohne einen einzigen Ausreißer.
+> Wachstum exakt 32,0 Bit je Runde, Sprung bei r = 17 ebenfalls 32.
+
+Jede Zeile mit Korrektheitsprobe: aus der geschlossenen Propagation wird
+W₀…W₇ ausgelesen, mit der Referenzimplementierung nachgerechnet und gegen den
+Zielhash geprüft — bitidentisch in allen Fällen, stabil über vier Seeds.
+
+**Jede zusätzliche Runde kostet genau ein Wort.** Der Freiheitsverbrauch ist
+ganzzahlig in Wörtern, nicht ungefähr wortgroß. Bei r = 24 ist 2^g\* = 2²⁵⁶
+erreicht; **die strukturelle Reichweite des Verfahrens endet bei r = 23.**
+
+**Die Aufzählung ist erschöpfend.** σ₀ und σ₁ haben über GF(2) beide Rang 32,
+sind also bijektiv, und W₍₁₆₊ⱼ₎ enthält Wⱼ additiv. Die Abbildung
+(W₀…W₇) → (W₁₆…W₂₃) ist damit dreiecksförmig bijektiv: jeder aufgezählte
+Expansionsvektor ist erreichbar, 2^g\* zählt nichts doppelt und nichts umsonst.
+
+### 15.4 Warum die Nachrichtenbits ein Wort zu teuer sind
+
+Über den Nachrichtenbits W₀…W₇ misst dieselbe Maschine durchgehend 32 Bit mehr:
+
+| r | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 |
 |---|---|---|---|---|---|---|---|---|
-| **g(r)** | **0** | 64 | 96 | 128 | 160 | 192 | 224 | **256** |
-| Kosten | 2⁰ | 2⁶⁴ | 2⁹⁶ | 2¹²⁸ | 2¹⁶⁰ | 2¹⁹² | 2²²⁴ | 2²⁵⁶ |
-| Ersparnis | — | 2¹⁹² | 2¹⁶⁰ | 2¹²⁸ | 2⁹⁶ | 2⁶⁴ | 2³² | keine |
+| g(r) über W₀…W₇ | 0 | 64 | 96 | 128 | 160 | 192 | 224 | 256 |
+| **g\*(r) über W₁₆…** | **0** | **32** | **64** | **96** | **128** | **160** | **192** | **224** |
 
-> **g(r) = 32 · (r − 15) für 17 ≤ r ≤ 23**, ohne einen einzigen Ausreißer.
-> Wachstum exakt 32,0 Bit je Runde.
+Beide Kurven sind als Messwerte über Instanzen stabil (Seeds 0–4 identisch).
+Der Versatz hat einen im Padding ablesbaren Grund — es ist W₉ = W₁₄ = 0, also
 
-> ⚠ **Korrigiert in Abschnitt 24.** Diese Zahl misst die Ratemenge *unter der
-> Beschränkung auf Nachrichtenbits W₀…W₇*. Ohne diese Beschränkung gilt
-> **g\*(r) = 32 · (r − 16)** — durchgehend 32 Bit weniger. Die Kurve unten ist
-> als Messwert korrekt und über Instanzen reproduzierbar, aber sie ist um
-> genau ein Wort zu hoch angesetzt.
+> W₁₆ = σ₁(W₁₄) + W₉ + σ₀(W₁) + W₀ = **W₀ + σ₀(W₁)**
 
-**Jede zusätzliche Runde kostet genau ein Nachrichtenwort.** Der
-Freiheitsverbrauch ist ganzzahlig in Wörtern, nicht ungefähr wortgroß.
+(an 1000 Zufallsnachrichten nachgerechnet). Die 17. Runde fordert nur dieses
+eine 32-Bit-Aggregat an, nicht W₀ und W₁ einzeln. Wer wortweise über
+Nachrichtenwörtern rät, bezahlt 32 Bit für Information, die die Runde nie
+anfordert. Ab r = 18 verschwindet der Effekt aus der *Rate*, weil W₀ und W₁
+dann schon bezahlt sind — der Versatz bleibt im *Niveau* stehen. Genau daher
+erschien der Übergang r = 16 → 17 als Sprung von 64 bei einer Steigung von 32.
 
-Bei r = 23 ist 2^g = 2²⁵⁶ erreicht — das Verfahren ist dort erschöpft. **Die
-strukturelle Reichweite endet bei r = 22.** (Korrigiert in 24.5: mit der
-uneingeschränkten Ratemenge endet sie erst bei **r = 23**.)
+**Lehre für die Messgröße:** Freiheitsgrade zählt man an der Stelle, an der sie
+verbraucht werden (Laborbuch, Lehre 22).
 
-### 20.4 Gibt es eine kleinere Ratemenge?
+### 15.5 Gibt es eine kleinere Ratemenge?
 
-Drei Suchen nach einer besseren Menge, jede mit Kontrolle:
+Innerhalb der Nachrichtenbits W₀…W₇ wurden drei Rateordnungen verglichen, jede
+mit Kontrolle:
 
 | Verfahren | r = 17 | r = 18 | r = 19 |
 |---|---|---|---|
@@ -1893,13 +1653,17 @@ nie etwas Besseres. Die Zufallskontrolle zeigt, dass der Effekt real ist und
 nicht aus der Zählweise stammt.
 
 **Bitweise gierig ist schlechter, nicht besser.** Das ist der aufschlussreichste
-Einzelbefund des Abschnitts, denn er hat einen benennbaren Grund:
+Einzelbefund, denn er hat einen benennbaren Grund:
 
 > **Propagationsgewinne kommen in Wortquanten.** Ein halb geratenes Wort
 > liefert fast nichts. Eine gierige Bitauswahl kann den Gewinn deshalb nicht
 > kommen sehen und wählt in die falsche Richtung.
 
-### 20.5 Was daraus für r > 16 folgt
+Der Wechsel der Ratemenge — Expansions- statt Nachrichtenwörter — bringt mehr
+als jede Umordnung innerhalb der Nachrichtenbits: 32 Bit je Rundenzahl. Ob eine
+dritte Wahl (Zustandswörter) unter 32 · (r − 16) kommt, ist offen (19.2).
+
+### 15.6 Was daraus für r > 16 folgt
 
 Die Kurve nennt keinen Hebel. Sie **beziffert, was ein Hebel leisten müsste**:
 
@@ -1914,196 +1678,106 @@ wurde, ist der Wechselkurs.
 
 **Einschränkungen, die die Zahl klein halten:**
 
-- Praktisch nutzbar ist nur r ≤ 16. Schon 2⁶⁴ Propagationsläufe bei r = 17 sind
-  unerreichbar. Die Kurve misst Struktur, nicht Machbarkeit.
+- Praktisch nutzbar ist nur r ≤ 16. Schon 2³² Propagationsläufe bei r = 17 sind
+  teuer, 2⁶⁴ bei r = 18 unerreichbar. Die Kurve misst Struktur, nicht
+  Machbarkeit.
 - Die Instanzen sind konstruktionsgemäß erfüllbar, und geraten wird mit den
-  Werten der bekannten Lösung. Es gibt daher keine Rückverfolgung; g(r) ist
+  Werten der bekannten Lösung. Es gibt daher keine Rückverfolgung; g\*(r) ist
   eine untere Schranke für den Suchaufwand, keine Laufzeit.
 - Gemessen ist Guess-and-Determine mit Unit-Propagation. Ein CDCL-Solver mit
-  Konfliktlernen kann sich anders verhalten; das zu prüfen ist die noch offene
-  Hälfte von 17.3.
+  Konfliktlernen verhält sich anders; gemessen in Abschnitt 17.
 
-**Kein Ermüdungssignal.** Der Verbrauch von 32 Bit je Runde ist über sieben
-Runden konstant. Es gibt keinen Hinweis auf eine Struktur, die bei höheren
-Rundenzahlen nachgäbe.
-
-### 20.6 Nächste messbare Frage
-
-Wie viele **neutrale Bits** existieren bei r = 17 — also Bits, deren Kippen den
-bereits determinierten Teil nicht zerstört? Findet man 32, ist eine Runde
-gewonnen; findet man null, ist auch das eine Zahl. Mit derselben
-Propagationsmaschine messbar, ohne externen Solver.
+**Kein Ermüdungssignal.** Der Verbrauch von 32 Bit je Runde ist über acht
+Rundenzahlen konstant, ohne Knick. Es gibt keinen Hinweis auf eine Struktur,
+die bei höheren Rundenzahlen nachgäbe.
 
 ---
 
-## 21. Neutrale Bits bei r = 17
+## 16. Notwendigkeit der Ratemenge bei r = 17
 
-> ⚠ **Die Messwerte dieses Abschnitts stehen, ihre Schlussfolgerungen nicht.**
-> Abschnitt 24 zeigt, dass der hier verwendete Flip-Test eine zu groß geratene
-> Ratemenge grundsätzlich nicht erkennen kann — auch nicht in der
-> Paar-Erweiterung 21.5 — und beantwortet die Ausgangsfrage mit anderem
-> Werkzeug, mit gegenteiligem Ergebnis.
+Die Kurve aus 15.3 gibt eine obere Schranke: so viele Bits *genügen*. Die
+Anschlussfrage ist, ob sie auch nötig sind — ob also nicht ein Teil der
+geratenen Bits entbehrlich ist und die wahre Zahl darunter liegt.
 
-Abschnitt 20 misst g(17) = 64: bei wortweiser Ratereihenfolge bestimmt
-Unit-Propagation den gesamten Rest des Systems erst, nachdem W₀ und W₁
-vollständig geraten sind. Offen blieb (Abschnitt 16), ob diese 64 Bits
-tatsächlich alle nötig sind oder ob ein Teil davon **neutral** ist — also
-sein Wert für das Schließen des Systems irrelevant wäre. Wäre das für 32 der
-64 Bits der Fall, entspräche der scheinbare Sprung von g(16) = 0 auf
-g(17) = 64 tatsächlich der glatten Rate von 32 Bit je Runde, die ab r = 18
-gemessen wird — der Sprung wäre dann ein Artefakt eines zu groß geratenen
-Backdoors, nicht die wahre Zahl.
+### 16.1 Der Test, der die Frage beantwortet: leave-one-out
 
-### 21.1 Definition
+Notwendigkeit misst man durch **Weglassen**: Bit *i* gar nicht setzen und
+fragen, ob die Propagation trotzdem schließt. Gemessen mit derselben
+Propagationsmaschine (`k1_gnd_revision.py`), ohne externen Solver, gegen zwei
+Ratemengen — die wortweise mit 64 Bit und eine bewusst überdimensionierte
+ebenenweise mit 250 Bit:
 
-Übertragen aus dem Begriff der neutralen Bits in der differentiellen
-Kryptanalyse (Biham/Chen 2004) auf Guess-and-Determine statt auf ein
-differentielles Merkmal:
+| Seed | Menge | Größe | entbehrliche Bits | Restoffenheit ohne je ein Bit |
+|---|---|---|---|---|
+| 0 | wortweise | 64 | **0** | 7.137 … 9.907 |
+| 0 | ebenenweise | 250 | **186** | 0 … 9.714 |
+| 1 | wortweise | 64 | **0** | 7.053 … 9.913 |
+| 1 | ebenenweise | 250 | **186** | 0 … 9.719 |
 
-> Ein geratenes Bit *i* ist **neutral**, wenn die Propagation bei allen
-> übrigen 63 geratenen Bits auf ihrem Lösungswert **auch mit *i* auf dem
-> geflippten Wert** konfliktfrei alle Variablen bestimmt.
+**Befund.** Die wortweise Ratemenge ist **einzeln-minimal**: kein einzelnes
+ihrer 64 Bits ist verzichtbar. Die Kontrolle zeigt zugleich, dass der Test
+Überdimensionierung erkennt — er findet die 186 überflüssigen Bits der
+ebenenweisen Menge sofort.
 
-Neutralität bedeutet: Bit *i* musste zwar irgendeinen Wert bekommen, aber
-nicht notwendig den der Lösung — das System schließt so oder so. Ein
-neutrales Bit zählt dann nicht zur eigentlich nötigen Ratemenge.
+### 16.2 Einzeln-minimal ist nicht kleinstmöglich
 
-### 21.2 Messung
+Beide Aussagen gelten nebeneinander und widersprechen sich nicht:
 
-Werkzeug: dieselbe Propagationsmaschine aus Abschnitt 20
-(`k1_propagation.py`, Zwei-Watch-Literale mit Rücknahme), kein externer
-Solver. Für jede der 64 geratenen Positionen wird die volle
-64-Bit-Zuweisung mit genau diesem einen Bit geflippt gegen die Maschine
-geprüft, danach zurückgesetzt (`mark`/`undo`). Zehn unabhängige
-Zufallsinstanzen (`k1_neutral_bits.py`).
+- Innerhalb der Nachrichtenbits W₀…W₇ ist die 64-Bit-Menge bei r = 17 einzeln
+  nicht mehr kürzbar.
+- Über den Expansionswörtern genügen 32 Bit (15.3/15.4).
 
-| Seed | g(r) | neutrale Bits |
-|---|---|---|
-| 0–9 | 64 | **0** |
+Minimalität eines Backdoors ist also immer **relativ zur zugelassenen
+Variablenmenge** — dieselbe Relativität wie bei der Kostenmetrik in 9.2. Ein
+leave-one-out-Befund schließt nur aus, dass *dieselbe* Menge kleiner geht,
+nicht, dass eine andere Menge besser ist.
 
-**Mittel über 10 Instanzen: 0,00 neutrale Bits von 64. Minimum 0, Maximum 0.**
+### 16.3 Neutrale Bits: warum der naheliegende Test nichts misst
 
-### 21.3 Positivkontrolle
+Aus der differentiellen Kryptanalyse (Biham/Chen 2004) liegt der Begriff des
+**neutralen Bits** nahe: ein geratenes Bit, dessen Kippen die Propagation nicht
+zerstört. Übertragen auf Guess-and-Determine trägt dieser Test jedoch nichts:
 
-Dass „null neutrale Bits“ ein echter Befund und nicht ein Fehler in der
-Rücknahme-Logik ist, zeigt die Gegenprobe: Bits **außerhalb** der
-Ratemenge sind durch Propagation bereits erzwungen und müssen beim Flippen
-sofort einen Konflikt auslösen.
+> Ist *S* ein starkes Backdoor bezüglich Unit-Propagation, so bestimmt die
+> Propagation aus **jeder** Belegung von *S* alles Übrige — oder sie meldet
+> Konflikt. Ein geflipptes Bit könnte nur dann „neutral" heißen, wenn zu der
+> geflippten Belegung ein **zweites Urbild** desselben Zielhashes gehört. Der
+> Erwartungswert dafür ist 2⁻⁶⁴ pro Flip.
 
-| Seed | Stichprobe | Konflikt bei Flip |
-|---|---|---|
-| 0 | 20 | **20 / 20** |
-| 1 | 20 | **20 / 20** |
-| 2 | 20 | **20 / 20** |
-
-Die Maschinerie unterscheidet forcierte von freien Bits also zuverlässig;
-das Nullergebnis in 21.2 ist damit keine Artefakt-Erklärung wert.
-
-### 21.4 Einordnung
-
-**Satz K.** Bei r = 17 ist keines der 64 wortweise geratenen Nachrichtenbits
-neutral bezüglich Unit-Propagation — geprüft einzeln, an zehn unabhängigen
-Instanzen, ohne Ausnahme.
-
-~~Damit ist die in Abschnitt 16 offene Frage entschieden: **g(17) = 64 ist die
-tatsächliche Zahl, kein Messartefakt eines überdimensionierten Backdoors.**~~
-
-> **Zurückgezogen (Abschnitt 24).** Satz K bleibt als Messwert, trägt die
-> Aussage aber nicht: der Flip-Test liefert auch bei einer um 186 Bit zu großen
-> Ratemenge null neutrale Bits (24.2). Der Sprung **war** ein Artefakt — nicht
-> der Neutralität wegen, sondern weil die Ratemenge auf Nachrichtenbits
-> beschränkt war. Über den Expansionswörtern gilt g\*(17) = 32 (24.5).
-
-*Ursprünglicher Wortlaut:*
-Der Sprung von 0 auf 64 zwischen r = 16 und r = 17 ist real; die glatte Rate
-von 32 Bit je Runde beginnt erst ab r = 17 → 18, nicht schon beim Übergang
-in die rundenreduzierte Nachrichtenexpansion hinein.
-
-**Reichweite der Aussage (Stand vor 21.5).** Geprüft war Einzelbit-Neutralität
-— ob genau ein Bit bei sonst unveränderter Lösung geflippt werden kann. Nicht
-geprüft war gemeinsame Neutralität mehrerer Bits gleichzeitig (ein Paar
-könnte neutral sein, obwohl keines der beiden es einzeln ist). Nach Lehre 15
-(Propagationsgewinne kommen in Wortquanten, nicht bitweise) war das kein
-naheliegender nächster Schritt, aber unbeauftragt logisch offen — geklärt in
-21.5.
-
-### 21.5 Gemeinsame Neutralität von Bitpaaren
-
-Direkte Fortsetzung der in 21.4 offen gelassenen Frage: Kann ein **Paar**
-geratener Bits gemeinsam geflippt werden, obwohl keines der beiden einzeln
-neutral ist?
-
-**Definition.** Ein Paar (i, j) geratener Bits ist **gemeinsam neutral**,
-wenn die Propagation bei allen übrigen 62 geratenen Bits auf ihrem
-Lösungswert und i **und** j gleichzeitig geflippt konfliktfrei alle
-Variablen bestimmt.
-
-**Messung.** Dieselbe Propagationsmaschine, dieselben zehn Instanzen wie in
-21.2. Bei 64 geratenen Bits sind das C(64,2) = 2016 Paare je Instanz, 20.160
-insgesamt (`k1_neutral_bits_paare.py`).
-
-| Seed | Paare geprüft | gemeinsam neutral |
-|---|---|---|
-| 0–9 | 2016 je Seed | **0** |
-
-**Insgesamt: 0 gemeinsam neutrale Paare von 20.160 geprüften, über zehn
-unabhängige Instanzen.**
-
-> ⚠ **Schlussfolgerung zurückgezogen (24.2).** Der Paartest erbt die Blindheit
-> des Einzeltests: 0 von 20.160 ist der Erwartungswert des Nullmodells
-> (2⁻⁴⁹), keine Bestätigung zweiter Ordnung.
-
-**Einordnung.** Satz K erweitert sich damit auf die zweite Ordnung: Nicht
-nur ist kein einzelnes Bit der 64 neutral, auch kein Paar ist es gemeinsam.
-Die Ratemenge ist nicht nur einzeln, sondern paarweise starr. Höhere
-Ordnungen (Tripel usw.) sind weiterhin ungeprüft, aber bei 0/20.160 auf
-Paarebene und der bereits in Lehre 15 dokumentierten Wortquanten-Struktur
-ist ein positiver Fund bei Tripeln unwahrscheinlich; das Aufwand-Ertrags-
-Verhältnis (C(64,3) = 41.664 Prüfungen je Instanz, ≈ 20-fache Laufzeit von
-21.5) spricht dafür, diese Frage unbeauftragt offen zu lassen statt sie
-routinemäßig weiterzutreiben.
+Der Test sagt unter jeder Hypothese dasselbe voraus und kann deshalb weder
+Minimalität bestätigen noch Überdimensionierung aufdecken. Die zugehörige
+Messreihe (0 von 64 Einzelbits, 0 von 20.160 Paaren, zehn Instanzen) und ihr
+Rückzug stehen im Laborbuch (L3, L5.2). Für die Sachfrage ist leave-one-out
+der Ersatz; die tragfähige Verallgemeinerung auf Mengen wäre leave-two-out.
 
 ---
 
-## 22. CDCL-Kalibrierung gegen einen externen Solver
+## 17. CDCL-Reichweite und Kodierungseffekt
 
-> ⚠ **Teilweise revidiert in Abschnitt 25.** Die Reichweitenaussage (22.2/22.3)
-> und der Nullbefund zum Kodierungseffekt bei r = 18 (22.4) bleiben. Der
-> Positivbefund bei r = 17 („`aig` zuverlässig langsamer", 22.5/V2) ist
-> zurückgezogen, der Overhead-Anteil von 7–10 % auf 12–22 % korrigiert und das
-> Vorzeichenargument in 22.4 gestrichen.
+Abschnitt 15 misst Struktur ohne Suche. Dieser Abschnitt misst, wie weit ein
+echter CDCL-Solver mit Konfliktlernen kommt, und ob die Größe der Kodierung
+dabei etwas verschiebt.
 
-Abschnitt 17.3 nennt als offenen Halbschritt: die Kodierung (`k1_sat_kodierung.py`)
-liegt vor, die eigentliche Messung gegen einen externen CDCL-Solver stand noch
-aus, weil kein Solver-Binary verfügbar war. Abschnitt 16 führt das als offenen
-Punkt: „Ob Konfliktlernen die Kurve verschiebt, ist die offene Hälfte von
-17.3.“ Beides ist jetzt gemessen.
+### 17.1 Werkzeug
 
-### 22.1 Werkzeug
+`pip install python-sat` liefert vorkompilierte In-Prozess-Bindings für
+CaDiCaL (mehrere Versionen) und Kissat — dieselben Solver, mit denen die
+Literaturergebnisse (17–18 Runden praktisch, 31 Runden Kollisionen) erzielt
+wurden. `k1_sat_messlauf.py` ruft sie über die PySAT-API auf; der Timeout wird
+über einen Kindprozess erzwungen, da die C-Solver selbst keinen kennen.
 
-Der Blocker war kein fehlender Solver, sondern nur ein fehlendes Binary auf
-dem PATH: `pip install python-sat` liefert vorkompilierte In-Prozess-Bindings
-für CaDiCaL (mehrere Versionen) und Kissat mit — dieselben Solver, mit denen
-die Literaturergebnisse (17–18 Runden praktisch, 31 Kollisionen) selbst
-erzielt wurden. `k1_sat_messlauf.py` ist entsprechend umgestellt: Aufruf über
-die PySAT-API statt Subprocess/Binary, Timeout über einen Kindprozess
-erzwungen (die C-Solver kennen selbst keinen Timeout).
+Gegen einen eigens für K1 gebauten Solver wurde bewusst entschieden: Der teure
+Teil eines CDCL-Solvers — Konfliktanalyse, Klausellernen,
+Restart-Heuristiken — ist gerade der Teil, den `k1_propagation.py` nicht
+abdeckt, und ein Nachbau wäre ein Projekt für sich. Für den Vergleich mit der
+Forschungsfront ist der Standardsolver zudem die methodisch richtige Referenz.
 
-Gegen einen eigens für K1 gebauten Solver wurde bewusst entschieden (siehe
-Diskussion in der Konversation zu diesem Abschnitt): Der teure Teil eines
-CDCL-Solvers — Konfliktanalyse, Klausellernen, Restart-Heuristiken — ist
-gerade der Teil, den `k1_propagation.py` nicht abdeckt, und ein Nachbau davon
-wäre ein Projekt für sich, ohne die Kalibrierungsfrage selbst zu beantworten.
-Für den Vergleich mit der Forschungsfront ist der Standardsolver zudem die
-methodisch richtige Referenz, nicht ein Workaround.
-
-### 22.2 Messung
+### 17.2 Reichweite
 
 Modell `block` (freier 512-Bit-Block, IV fest — das Setting der Literatur,
-nicht das K1-spezifische Modell mit festem Padding). Instanzen mit
-zufälligem Ziel (`cnf/echt_block_r*.cnf`, Abschnitt 5 von
-`k1_sat_kodierung.py`), nicht die konstruktionsgemäß erfüllbaren
-Kontrollinstanzen. Timeout 600 s, je Rundenzahl eine Instanz.
+nicht das K1-spezifische Modell mit festem Padding). Instanzen mit zufälligem
+Ziel, nicht die konstruktionsgemäß erfüllbaren Kontrollinstanzen. Timeout
+600 s, je Rundenzahl eine Instanz.
 
 | Runden | CaDiCaL 1.9.5 | Kissat 4.0.4 |
 |---|---|---|
@@ -2118,47 +1792,41 @@ Kissat wurde gezielt gegen r = 19 gegengeprüft, um auszuschließen, dass die
 Grenze ein Artefakt eines einzelnen Solvers ist: beide Solver scheitern
 unabhängig voneinander an derselben Rundenzahl innerhalb derselben Frist.
 
-### 22.3 Einordnung
+Diese Aussage hängt an Lösen und Nicht-Lösen, nicht an Zeitvergleichen, und ist
+von den Einschränkungen in 17.4 unberührt.
+
+### 17.3 Einordnung
 
 **Die Werkzeugkette trifft die publizierte Front fast exakt.** 18 Runden
-lösbar (wenn auch mit steilem Preisanstieg: Faktor ≈ 125 von r=17 auf r=18),
-19 Runden nicht innerhalb von 600 s — deckungsgleich mit der in 17.3
-zitierten Literaturangabe „praktische SAT-Preimages bis 17–18 Runden, 19
-abgeschwächt“. Das ist keine Kalibrierung *gegen* die Front, sondern eine
-*Reproduktion* der Front mit eigenem Werkzeug: das eigene CNF ist korrekt
-kodiert und mindestens so lösbar wie publizierte Instanzen vergleichbarer
-Bauart.
+lösbar (mit steilem Preisanstieg: Faktor ≈ 125 von r = 17 auf r = 18), 19
+Runden nicht innerhalb von 600 s — deckungsgleich mit der Literaturangabe
+„praktische SAT-Preimages bis 17–18 Runden, 19 abgeschwächt". Das ist keine
+Kalibrierung *gegen* die Front, sondern eine *Reproduktion* der Front mit
+eigenem Werkzeug: das eigene CNF ist korrekt kodiert und mindestens so lösbar
+wie publizierte Instanzen vergleichbarer Bauart.
 
-**Beantwortung der offenen Frage aus Abschnitt 16.** Konfliktlernen
-verschiebt die Kurve nicht in der Nähe der strukturellen Reichweite von
-Guess-and-Determine (Abschnitt 20.3: r = 22, dort aber nur um den Preis von
-g(22) = 224 zu ratenden Bits, also 2²²⁴ — keine praktikable Zahl). CDCL löst
-stattdessen bis r = 18 und bricht bei r = 19 ein, deutlich unterhalb der
-strukturellen Grenze und in derselben Größenordnung, in der Abschnitt 20 den
-Sprung von g(16) = 0 auf g(17) = 64 misst. Die beiden unabhängig gemessenen
-Kurven — Propagationsstruktur (Abschnitt 20, ohne Suche) und tatsächliche
-CDCL-Laufzeit (hier, mit Suche) — brechen an vergleichbarer Stelle ein. Das
-stützt die Lesart aus Abschnitt 20/21: Der Schwierigkeitssprung ab r = 17 ist
-ein reales Merkmal der Kompressionsfunktion, keine Eigenheit der jeweiligen
-Messmethode.
+**Verhältnis zur Propagationsstruktur.** Konfliktlernen verschiebt die Kurve
+nicht in die Nähe der strukturellen Reichweite von Guess-and-Determine
+(15.3: r = 23, dort aber um den Preis von g\*(23) = 224 zu ratenden Bits, also
+2²²⁴ — keine praktikable Zahl). CDCL löst bis r = 18 und bricht bei r = 19 ein,
+deutlich unterhalb der strukturellen Grenze und in derselben Gegend, in der
+Abschnitt 15 den Übergang von g\*(16) = 0 auf g\*(17) = 32 misst — also von
+„gar nichts zu raten" auf „ein volles Wort zu raten". Die beiden unabhängig
+gemessenen Kurven — Propagationsstruktur (ohne Suche) und CDCL-Laufzeit (mit
+Suche) — brechen an vergleichbarer Stelle ein. Das stützt die Lesart, dass der
+Schwierigkeitssprung ab r = 17 ein reales Merkmal der Kompressionsfunktion ist
+und keine Eigenheit der jeweiligen Messmethode.
 
-**Reichweite der Aussage.** Gemessen ist das Literatur-Modell `block`
-(freier Block), nicht das K1-spezifische Modell mit festem Padding und 256
-freien Bits. Ein Vergleich beider Modelle unter identischer
-Solver-Kalibrierung bleibt ein eigenständiger, noch offener Punkt (siehe
-Ende von 22.4) — zu unterscheiden von der Frage nach der **Gatterzahl** der
-Kodierung, die 22.4 direkt misst.
+### 17.4 Kodierungsvarianten: kein messbarer Effekt bei r = 18
 
-### 22.4 Kodierungsvarianten: kein messbarer Effekt auf die CDCL-Schwierigkeit
+Frage aus 9.11: Verschiebt eine kleinere CNF die erreichbare Rundenzahl?
+Prognose dort „null bis eine Runde", da der Suchraum exponentiell bleibt.
 
-Frage aus 9.11 und 17.4: Verschiebt eine kleinere CNF die erreichbare
-Rundenzahl? Prognose dort „null bis eine Runde", da der Suchraum
-exponentiell bleibt.
-
-**Aufbau.** Drei Verdrahtungen aus Abschnitt 9.1, gebaut mit derselben
-CNF-Klasse (`k1_cnf.py`, Parameter `xor_nativ`/`carry_variante`/`hashing`/
-`assoz`). Dass die drei tatsächlich diese Verdrahtungen sind und dieselben
-Constraints kodieren, ist eigens nachgewiesen — siehe 22.5.
+**Aufbau.** Drei Verdrahtungen aus 9.1, gebaut mit derselben CNF-Klasse
+(`k1_cnf.py`). Dass die drei tatsächlich diese Verdrahtungen sind und dieselben
+Constraints kodieren, ist eigens nachgewiesen — AND-Zahlen gegen
+`auftrag_1_2.py` exakt gleich für r = 1…64, g(17) je Variante gleich,
+Semantikprobe 18/18 (Laborbuch L4, V6).
 
 | Variante | Vars r=18 | Klauseln r=18 | AND (64 R.) | XOR (64 R.) |
 |---|---|---|---|---|
@@ -2180,583 +1848,188 @@ Kein einziger Wert zensiert, Höchstwert 616 s (`k1_v2_instanzvarianz.py`).
 | `xaig_andmin` | Kissat | 11,7 | 69,3 | 133,4 |
 
 **Ergebnis: kein Kodierungseffekt.** Im gepaarten Vorzeichentest ist **kein
-einziger** Unterschied signifikant (alle p ≥ 0,109). ~~Die beiden Solver
-widersprechen sich sogar in der Richtung: unter CaDiCaL schlägt `andmin` die
-`or`-Form in 7 von 10 Instanzen, unter Kissat ist es umgekehrt 7 von 10. Ein
-echter Kodierungseffekt wechselt nicht das Vorzeichen mit dem Solver.~~
-(Argument **gestrichen**, siehe 25.5: 7/10 ist beidseitig p = 0,344, also
-kein Vorzeichen; und Kodierungseffekte dürfen solverabhängig sein. Der
-Nullbefund selbst folgt aus den p-Werten und bleibt bestehen.)
+einziger** Unterschied signifikant (alle p ≥ 0,109).
 
-**Was den Unterschied stattdessen erklärt: Instanzvarianz.** Bei
-*identischer* Kodierung streut `aig` unter CaDiCaL von 19,3 s bis 616,3 s —
-**Faktor 32**. Die Verteilung ist schwerschwänzig, und zwar erst ab r = 18:
-bei r = 17 liegt die Spanne über 60 Instanzen nur bei Faktor 2–4 (22.5).
-Zum Vergleich das Maschinenrauschen bei unveränderter Eingabe: **0,7–1,8 %**.
-Nicht abgetrennt ist dabei die **Darstellungsvarianz** (25.3): reine
-Umnumerierung derselben Formel erzeugt bei r = 17 bereits Faktor 1,4–4,3.
-Die Zuschreibung des Faktors 32 an die Instanz ist damit unbelegt.
+**Zur Prognose aus 9.11.** Alle drei Kodierungen lösen r = 18 durchgehend, über
+eine Spanne von 24.579 bis 48.119 Variablen. Für r = 18 ist die Prognose damit
+bestätigt: die Kodierungsgröße verschiebt nichts. Weder Gesamtgröße noch
+AND-Zahl (multiplikative Komplexität, vgl. 9.3) ordnen die Laufzeiten.
 
-**Zur Prognose aus 9.11.** Alle drei Kodierungen lösen r = 18 durchgehend,
-über eine Spanne von 24.579 bis 48.119 Variablen. Für r = 18 ist die
-Prognose damit bestätigt: die Kodierungsgröße verschiebt nichts. **Offen
-bleibt r = 19** — dort liegen nur Messungen mit den fehlerhaften Kodierungen
-von vor der Verifikation vor, und diese waren zensiert (Timeout 600 s). 17.4
-ist also für r = 18 beantwortet, für die eigentliche Reichweitenfrage nicht.
+### 17.5 Was dieser Nullbefund nicht sagt
 
-**Kein Prädiktor in Sicht.** Weder Gesamtgröße noch AND-Zahl
-(multiplikative Komplexität, vgl. 9.3) ordnen die Laufzeiten — sie ordnen
-gar nichts, weil es nichts zu ordnen gibt: die Streuung zwischen Instanzen
-derselben Kodierung übersteigt die Unterschiede zwischen den Kodierungen um
-mehr als eine Größenordnung.
+Drei Störgrößen sind beziffert, und sie begrenzen die Aussage nach oben wie
+nach unten:
 
-**Reichweite der Aussage.** Bei dieser Streuung hat n = 10 wenig
-Trennschärfe. „Nicht signifikant" heißt hier **nicht** „kein Effekt
-existiert", sondern: ein Effekt in der Größenordnung, die die Vormessung
-nahegelegt hatte (Faktor 6 bis 19), existiert nicht. Ein kleiner Effekt
-(Faktor < 2) wäre mit diesem Aufwand nicht auffindbar und bleibt offen.
+| Störgröße | Größenordnung | Quelle |
+|---|---|---|
+| Maschinenrauschen, unveränderte Eingabe | 0,7–1,8 % | Laborbuch L4, V1 |
+| Overhead des Zeitnehmers (Spawn, Parsen, Bootstrap), r = 17 | **12–22 %** der gemessenen Zeit, wächst mit der Klauselzahl | Laborbuch L6.2 |
+| **Darstellungsvarianz** — dieselbe Formel, nur umnumeriert, r = 17 | **Faktor 1,4–4,3** | Laborbuch L6.3 |
+| Streuung zwischen Instanzen derselben Kodierung, r = 18 | Faktor 32 (19,3–616,3 s) | 17.4 |
 
-### 22.5 Verifikationskette — warum der erste Anlauf verworfen wurde
+Daraus folgt:
 
-Ein erster Durchgang zu 22.4 hatte je Zelle **eine** Instanz einmal gelöst
-und daraus eine Rangfolge abgeleitet: Lösungszeit invers zur Gatterzahl
-geordnet, die kleinste Kodierung am langsamsten (Faktor 6,1). Diese Aussage
-ist **zurückgezogen**. Vier Prüfungen, in dieser Reihenfolge:
-
-**V6 — Sind die Varianten, was sie behaupten?** Nein, im ersten Anlauf nicht.
-`k1_cnf.CNF` hatte kein strukturelles Hashing (identische Teilausdrücke
-erzeugten mehrfach Variablen), die `aig`-Variante zerlegte nur XOR und ließ
-die Maj als monolithisches Tseitin-Gatter stehen, und die Additionsketten
-waren anders geklammert als in der Referenz. Nach Behebung (alles opt-in,
-Vorgabewerte reproduzieren die CNF der Abschnitte 20/21 bitgenau):
-
-| Prüfung | Ergebnis |
-|---|---|
-| AND-Zahlen gegen `auftrag_1_2.py`, r = 1, 2, 4, 16, 32, 64 | **exakt gleich**, beide Varianten |
-| XOR-Zahlen | konstant −32 (`or`), ≤ 0,53 % (`andmin`) |
-| g(17) je Variante, Modell k1 | **64**, wie die Vorgabe → propagationsäquivalent |
-| Semantik | 18/18 Instanzen korrekt, null unerfüllte Klauseln |
-
-**V1 — Maschinenrauschen.** Dieselbe Datei mehrfach, gleicher Solver:
-Streuung **0,7–1,8 %**. Zeitmessung ist präzise; Wiederholungsläufe waren
-nie die Fehlerquelle.
-
-**V2 — Verteilung bei r = 17.** 60 Instanzen, beide Solver, gepaart.
-Die Verteilung ist dort **eng** (Spanne Faktor 2–4, keine Ausreißer, keine
-Timeouts). `aig` ist zuverlässig langsamer (46/60 bzw. 51/60, p bis
-3·10⁻⁸, bei beiden Solvern gleichgerichtet), aber nur um Faktor ≈ 1,4;
-davon gehen 7–10 % auf das Einlesen der größeren Datei (**gemessen 12–22 %**,
-siehe 25.2). **Dieser Befund ist in 25.3/25.4 zurückgezogen**: Faktor 1,4 liegt
-innerhalb der Permutationsstreuung, und die feste Darstellung jeder Variante
-fällt aus der Paarung nicht heraus. Zwischen `or` und
-`andmin` liegt der Medianfaktor bei 1,06 bzw. 1,26 — an der Nachweisgrenze.
-
-**V3 — Verteilung bei r = 18.** Die Messung in 22.4. Hier ist die Verteilung
-schwerschwänzig (Faktor 32 bei identischer Kodierung), und nichts bleibt
-signifikant.
-
-**Der entscheidende Punkt.** Zwischen r = 17 und r = 18 ändert sich nicht nur
-die Höhe, sondern die **Natur** der Laufzeitverteilung: von eng und
-gutartig zu schwerschwänzig. Genau deshalb war die Einzelinstanz-Messung
-wertlos — sie fiel in den Bereich, in dem eine einzelne Ziehung
-größenordnungsweit danebenliegen kann.
-
-**Nebenbefund: Abschnitt 9.1 mischt zwei Quellen.** Die Zeilen „AIG-Basis"
-(198.167) und „XAIG, native XOR" (98.899 = 49.265 AND + 49.634 XOR) stammen
-aus `xaig.py`; die Zeile „AND-minimaler Übertrag" (106.606 = 21.398 + 85.208)
-aus `auftrag_1_2.py`. Beide Skripte bauen verschiedene Graphen. In
-`auftrag_1_2.py`s eigenem, konsistentem Rahmen ist die OR-Form **107.217**
-groß und die AND-minimale **106.606** — die AND-minimale Form ist also nicht
-8 % größer, sondern geringfügig kleiner. Die Gegenüberstellung 98.899 gegen
-106.606 in 9.1 vergleicht zwei verschiedene Bauweisen und trägt die dort
-gezogene Folgerung nicht.
+- **„Nicht signifikant" heißt nicht „kein Effekt existiert".** Bei dieser
+  Streuung und n = 10 ist nur ausgeschlossen, dass ein Effekt in der
+  Größenordnung existiert, die eine Vormessung nahegelegt hatte (Faktor 6–19).
+  Ein Faktor < 2 wäre mit diesem Aufwand nicht auffindbar.
+- **Der Faktor 32 bei r = 18 ist nicht als Instanzeffekt belegt.** Die
+  Darstellungsvarianz ist bei r = 18 nicht gemessen; solange das fehlt, ist
+  offen, ob die Streuung aus der Instanz oder aus der Darstellung stammt (19.2).
+- **Jeder Vergleich zweier Kodierungen braucht randomisierte Darstellung.** Eine
+  Kodierungsvariante hat eine feste, von ihrem Konstruktionsweg erzeugte
+  Darstellung; deren Beitrag ist ein konstanter Versatz, den eine Paarung über
+  Instanzen nicht herausmittelt. Ein auf dieser Grundlage berichteter
+  Positivbefund bei r = 17 (Faktor ≈ 1,4) wurde zurückgezogen (Laborbuch L6).
+- **Offen bleibt r = 19.** Dort existieren nur Messungen mit den vor der
+  Verifikation fehlerhaften Kodierungen, und diese waren zensiert (Timeout).
+  Die eigentliche Reichweitenfrage — ob eine kleinere CNF eine Runde
+  gewinnt — ist damit unbeantwortet.
+- Gemessen ist durchgehend das Literatur-Modell `block`, nicht das
+  K1-spezifische Modell mit festem Padding und 256 freien Bits (19.2).
 
 ---
 
-## 23. Folgeuntersuchungen: Domänenwissen für CDCL
+## 18. Was nicht beweisbar ist
 
-Aus einem externen Vorschlag zur Injektion von Vorabwissen, hier auf die
-tragfähigen Teile eingedampft. **Nichts davon ist gemessen.** Nach Wert
-geordnet.
+**Nichtexistenz einer kleineren Schaltung im Bereich 60–747 Gatter.** Dies
+erfordert superlineare untere Schranken für explizite Funktionen — ein offenes
+Problem der Komplexitätstheorie. Der Weltrekord liegt bei ~3,01n, für 16
+Eingänge also unter 50 Gattern.
 
-### 23.1 Σ⁻¹ als redundante Klauseln
+Exakte SAT-Synthese kann „keine Schaltung mit ≤ g Gattern" beweisen, praktisch
+nur bis g ≈ 10 — unterhalb der Abzählschranke von 60 und damit ohne
+Neuigkeitswert.
 
-Der substanzielle Punkt des Vorschlags, mit einem Argument, das dort nicht
-genannt wird: **Unit-Propagation kann ein XOR-lineares System prinzipiell
-nicht invertieren** — dafür wäre Gauß-Elimination nötig, die kein
-CDCL-Solver von sich aus ausführt. Gegeben alle 32 Ausgabebits von Σ₀ leitet
-UP kein einziges Eingabebit ab, obwohl die Abbildung bijektiv ist.
+**Nichtexistenz eines Urbilds von H = 0.** Nur als Erwartungswert bestimmbar:
+Ohne die Relation W₀ ≡ −σ₀(W₁) existiert erwartungsgemäß 1 Lösung; die Relation
+entfernt 32 Bit Suchraum und senkt die Erwartung auf 2⁻³². Das System wird also
+mit Wahrscheinlichkeit ~1−2⁻³² unerfüllbar — durch Abzählung, nicht durch
+Kryptanalyse.
 
+---
+
+## 19. Offene, erreichbare Fragen
+
+Nach Wert geordnet, getrennt nach dem, was am Objekt offen ist, und dem, was an
+der eigenen Messung offen ist. Erledigte Punkte stehen nicht mehr hier, sondern
+in ihrem Ergebnisabschnitt; die Chronologie der Bearbeitung steht im Laborbuch.
+
+### 19.1 Am Objekt
+
+- **Schaltungsminimierung im Bereich 60–747 Wortoperationen.** Obere Schranke
+  747 (Satz 7), untere Schranke 60 (Satz 10); dazwischen ist nichts bekannt.
+  Auf Gatterebene ist der Graph bezüglich 4-Cut-Rewriting bereits beweisbar
+  optimal (9.10), die Wortebene ist es nicht.
+- **Positionsvariante von K1-1.** Die bisherigen K1-1[p] variieren den
+  *Füllwert* bei gleichbleibender Lage der freien Bits in W₇; Abschnitt 6 führt
+  die Restsymmetrie gerade auf diese Lage zurück. Eine Variante mit den freien
+  Bits in **W₀** trennt Eigenschaft von SHA-256 und Eigenschaft der
+  Einschränkung sauber und liefert eine zweite erschöpfend prüfbare Instanz.
+- **K0 vollständig.** Erschöpfung des 2³²-Raums (~1,7 Stunden Rechenzeit) und
+  die exakte ANF von K0, die bei 32 freien Bits nicht mehr per
+  Möbius-Transformation über den ganzen Raum berechenbar ist (Abschnitt 10).
+- **Exakter Minimalitätsbeweis für das Gewicht 467** des Expansionscodes
+  (11.2). Dafür wären Brouwer-Zimmermann-Schranken nötig, die erheblich mehr
+  Rechenzeit erfordern; bisher 3.749 ISD-Iterationen ohne Verbesserung.
+- **Minimalabstand gültiger Eingaben empirisch.** Bei niedriger Schwelle (z. B.
+  20 Bit) lässt sich der tatsächliche Minimalabstand einer Stichprobe bestimmen
+  und gegen die Kugelpackungsvorhersage d ≤ 28 halten (13.2). Das prüft die
+  Gleichverteilungsannahme, die an mehreren Stellen dieses Dokuments als
+  einzige offene Annahme steht.
+- **Variante T mit schrittweise wiedereingesetzten Rechtsrotationen.** Die
+  Reichweitentabelle in 14.8 sagt eine Klippe voraus (Kosten je Lösungsschritt
+  2¹⁶ → 2³⁰⁴ nach einer einzigen Rechtsrotation). Direkt messbar wäre, ob ein
+  Fensterlöser mit w+1 Ebenen die vorhergesagten Kosten trifft.
+- **Ratemengen über Zustandswörtern.** Abschnitt 15 hat die Beschränkung auf
+  W₀…W₇ aufgehoben und mit W₁₆…W₍ᵣ₋₁₎ 32 Bit je Runde gespart. Ob eine dritte
+  Wahl unter 32 · (r − 16) kommt, ist offen und mit demselben Werkzeug messbar.
+- **Rundenreduziertes SHA-256 als Forschungsfront.** Kollisionen bis Runde 31,
+  Preimages bis 17–18, semi-free-start bis 38. Volle 64 Runden sind in keiner
+  Disziplin angetastet.
+
+### 19.2 An der eigenen Messung
+
+- **Darstellungsvarianz bei r = 18.** Bei r = 17 mit Faktor 1,4–4,3 vermessen,
+  bei r = 18 nicht. Solange sie fehlt, ist der Faktor 32 aus 17.4 nicht als
+  Instanzeffekt belegt. Unmittelbar durchführbar mit
+  `k1_v4_permutation.py --r 18`; bei Laufzeiten bis 616 s je Lauf ist das die
+  einzige Hürde.
+- **r = 19 mit verifizierten Kodierungen.** Die noch offene Hälfte der Frage aus
+  9.11. Bisherige r = 19-Werte stammen aus fehlerhaften Kodierungen und waren
+  zensiert; ein Lauf mit deutlich größerem Zeitbudget würde die
+  Reichweitenfrage tatsächlich beantworten (17.5).
+- **Modell-Migration `block` → `k1`.** Messung mit 256 statt 512 freien Bits,
+  mit vorhandener Infrastruktur billig. **Bedingung:** mit konstruierten Zielen
+  rechnen (Hash einer bekannten Nachricht). Im `block`-Modell existiert ein
+  Urbild mit überwältigender Wahrscheinlichkeit, alle Instanzen sind praktisch
+  sicher SAT. Bei 256 freien Bits gegen 256 Bedingungen liegt die
+  Existenzwahrscheinlichkeit dagegen bei ≈ 63 % — ein erheblicher Teil
+  zufälliger Ziele wird UNSAT, und Widerlegung ist typischerweise um
+  Größenordnungen teurer. Sonst misst man den Wechsel des Instanztyps statt den
+  Effekt der Suchraumverkleinerung. Kein Handlungsbedarf beim Padding:
+  `baue(..., modus="k1")` setzt W₈…W₁₅ als Konstanten ein, die bei der
+  Konstruktion wegfalten — stärker als zusätzliche Unit-Klauseln. Die affine
+  Runde 0 faltet aus demselben Grund bereits automatisch weg.
+- **Leave-two-out** als tragfähige Verallgemeinerung der Frage nach gemeinsam
+  entbehrlichen Bits (16.3).
+
+### 19.3 Domänenwissen für CDCL — geprüft, nicht gemessen
+
+Aus einem externen Vorschlag zur Injektion von Vorabwissen, auf die
+tragfähigen Teile eingedampft. **Nichts davon ist gemessen.**
+
+**Σ⁻¹ als redundante Klauseln.** Der substanzielle Punkt, mit einem Argument,
+das im Vorschlag nicht genannt wird: **Unit-Propagation kann ein XOR-lineares
+System prinzipiell nicht invertieren** — dafür wäre Gauß-Elimination nötig, die
+kein CDCL-Solver von sich aus ausführt. Gegeben alle 32 Ausgabebits von Σ₀
+leitet UP kein einziges Eingabebit ab, obwohl die Abbildung bijektiv ist.
 Klauseln für die Rückrichtung sind logisch **impliziert**, also sicher, aber
-propagatorisch **neu**. Die Inversen liegen aus Abschnitt 8 bereits vor
+propagatorisch **neu**. Die Inversen liegen aus Abschnitt 8 vor
 (Σ₀⁻¹ = 0xcbd1a68d, Σ₁⁻¹ = 0x6ab84f6c), der Aufwand ist gering.
-
 Prinzipientreue Alternative für dieselbe Sache: **CryptoMiniSat mit nativen
-XOR-Klauseln und Gauß-Jordan-Elimination**. Im vorhandenen PySAT-Build fehlt
-es (`cms_present: False`), Nachinstallation ungeprüft.
+XOR-Klauseln und Gauß-Jordan-Elimination**; im vorhandenen PySAT-Build fehlt es
+(`cms_present: False`), Nachinstallation ungeprüft.
 
-### 23.2 Modell-Migration `block` → `k1`
+**Wortweise Verzweigung.** Gut begründet aus eigenen Daten: 15.5 misst, dass
+Propagationsgewinne in Wortquanten anfallen und bitweise gierige Auswahl mit 73
+statt 64 Bit schlechter ist. Dass eine wortweise erzwungene Verzweigung VSIDS
+schlagen könnte, ist damit nicht spekulativ. Werkzeuglage ungünstig: PySAT
+bietet keine Überschreibung der Entscheidungsreihenfolge (`set_phases()` setzt
+nur die Polarität). Approximierbar allein über **Cube-and-Conquer** über die
+oberen Bits von W₀ per `solve(assumptions=…)`; bei erfüllbaren Instanzen zahlt
+sich das sequentiell meist nicht aus, der Gewinn entsteht üblicherweise erst
+durch Parallelisierung.
 
-Messung mit 256 statt 512 freien Bits; steht bereits am Ende von 22.4 als
-offener Punkt und ist mit vorhandener Infrastruktur billig.
-
-**Bedingung:** mit konstruierten Zielen rechnen (Hash einer bekannten
-Nachricht). Im `block`-Modell existiert ein Urbild mit überwältigender
-Wahrscheinlichkeit, alle Instanzen sind praktisch sicher SAT. Bei 256 freien
-Bits gegen 256 Bedingungen liegt die Existenzwahrscheinlichkeit dagegen bei
-≈ 63 % — ein erheblicher Teil zufälliger Ziele wird UNSAT, und Widerlegung
-ist typischerweise um Größenordnungen teurer. Sonst misst man den Wechsel des
-Instanztyps statt den Effekt der Suchraumverkleinerung.
-
-Kein Handlungsbedarf beim Padding: `baue(..., modus="k1")` setzt W₈…W₁₅ als
-Konstanten ein, die bei der Konstruktion wegfalten — stärker als die
-vorgeschlagenen Unit-Klauseln. Die affine Runde 0 faltet aus demselben Grund
-bereits automatisch weg.
-
-### 23.3 Wortweise Verzweigung (Stretch)
-
-Gut begründet aus eigenen Daten: Abschnitt 20.4 misst, dass
-Propagationsgewinne in Wortquanten anfallen und bitweise gierige Auswahl mit
-73 statt 64 Bit schlechter ist. Dass eine wortweise erzwungene Verzweigung
-VSIDS schlagen könnte, ist damit nicht spekulativ.
-
-Werkzeuglage ungünstig: PySAT bietet keine Überschreibung der
-Entscheidungsreihenfolge (`set_phases()` setzt nur die Polarität).
-Approximierbar allein über **Cube-and-Conquer** über die oberen Bits von W₀
-per `solve(assumptions=…)`; bei erfüllbaren Instanzen zahlt sich das
-sequentiell meist nicht aus, der Gewinn entsteht üblicherweise erst durch
-Parallelisierung.
-
-### 23.4 Verworfen
+**Verworfen.**
 
 - **GF(2)-Relationen der Nachrichtenexpansion als Klauseln.** Nicht
-  implizierbar: die echte Expansion ist nicht GF(2)-linear (Abschnitt 11,
-  erster Satz), die Linearisierung ersetzt + durch ⊕. Solche Klauseln
-  schneiden gültige Lösungen weg und können SAT in UNSAT verwandeln. 18.4
-  misst zudem, dass die Linearisierung nichts trägt (128,4 gegen 127,7 von
-  256 Bits).
-- **Carry-Bounding-Klauseln.** Abschnitt 20.1 hat die Kodierung als vorwärts
+  implizierbar: die echte Expansion ist nicht GF(2)-linear (Abschnitt 11), die
+  Linearisierung ersetzt + durch ⊕. Solche Klauseln schneiden gültige Lösungen
+  weg und können SAT in UNSAT verwandeln. 14.4 misst zudem, dass die
+  Linearisierung nichts trägt (128,4 gegen 127,7 von 256 Bits).
+- **Carry-Bounding-Klauseln.** 15.1 hat die Kodierung als vorwärts
   propagationsvollständig verifiziert; zusätzliche Übertragsklauseln können
   daran nichts verbessern.
 
-## 24. Revision der Messmethodik zu Abschnitt 20 und 21
+### 19.4 Nicht erreichbar über diese Wege
 
-Anlass war ein Formunterschied, kein Rechenfehler: Die Kurve aus 20.3 wächst ab
-r = 18 mit exakt 32 Bit je Runde, springt aber beim Übergang r = 16 → 17 um 64.
-Abschnitt 21 hat genau diesen Verdacht geprüft und verworfen. Dieser Abschnitt
-prüft die beiden Messungen selbst nach. Werkzeug: `k1_gnd_revision.py`, dieselbe
-Propagationsmaschine, kein externer Solver.
-
-Ergebnis vorweg: **Der Verdacht war berechtigt, die Widerlegung in Abschnitt 21
-trägt nicht, und die Ursache liegt an einer dritten Stelle** — nicht in der
-Streuung, nicht in der Rücknahme-Logik, sondern in einer stillschweigenden
-Beschränkung der Ratemenge.
-
-### 24.1 Was reproduzierbar ist
-
-Erste Vermutung war Instanzstreuung: 20.3 und 21 nennen jeweils nur `seed = 0`.
-Nachgemessen über fünf Instanzen je Rundenzahl:
-
-| r | 16 | 17 | 18 | 19 | 20 | 21 | 22 |
-|---|---|---|---|---|---|---|---|
-| g(r), seeds 0–4 | 0 | 64 | 96 | 128 | 160 | 192 | 224 |
-
-Kein einziger abweichender Wert. **Die publizierte Kurve ist als Messwert
-korrekt und über Instanzen stabil.** Damit ist Streuung als Erklärung
-ausgeschlossen und der Verdacht muss der *Definition* der Messgröße gelten.
-
-### 24.2 Der Flip-Test aus 21.2 hat keine Trennschärfe
-
-Der Test aus 21.2 kippt je ein Bit der Ratemenge und fragt, ob die Propagation
-trotzdem konfliktfrei schließt. Dieser Test kann eine zu groß geratene Menge
-prinzipiell nicht erkennen:
-
-> Ist *S* ein starkes Backdoor bezüglich Unit-Propagation, so bestimmt die
-> Propagation aus **jeder** Belegung von *S* alles Übrige — oder sie meldet
-> Konflikt. Ein geflipptes Bit könnte also nur dann „neutral“ heißen, wenn zu
-> der geflippten Belegung ein **zweites Urbild** desselben Zielhashes gehört.
-> Der Erwartungswert dafür ist 2⁻⁶⁴ pro Flip.
-
-Null neutrale Bits sind damit exakt die Vorhersage des Nullmodells. Der Befund
-aus 21.2 ist nicht falsch — er ist ohne Aussagekraft, weil der Test unter jeder
-Hypothese dasselbe Ergebnis liefert.
-
-**Dasselbe gilt für 21.5.** Die Erweiterung auf Bitpaare erbt die Blindheit
-unverändert: ein gemeinsam geflipptes Paar könnte nur dann neutral heißen, wenn
-zu dieser Belegung ein zweites Urbild gehört. Bei 20.160 geprüften Paaren und
-2⁻⁶⁴ je Paar liegt der Erwartungswert bei 2⁻⁴⁹. **0 von 20.160 ist keine
-Bestätigung zweiter Ordnung, sondern dieselbe Nullmessung mit größerer
-Stichprobe.** Die Aussage „die Ratemenge ist nicht nur einzeln, sondern
-paarweise starr" ist damit nicht gemessen; die tragfähige Verallgemeinerung
-wäre leave-two-out (24.4).
-
-**Kontrolle, die das direkt zeigt.** Derselbe Flip-Test, angewandt auf eine
-nachweislich viel zu große Ratemenge (ebenenweise Rateordnung, 250 statt
-64 Bit — 186 Bit davon entbehrlich):
-
-| Seed | \|wortweise\| | \|ebenenweise\| | Flip-Test (wortweise) | Flip-Test (ebenenweise) |
-|---|---|---|---|---|
-| 0 | 64 | 250 | 0 | **0** |
-| 1 | 64 | 250 | 0 | **0** |
-| 2 | 64 | 250 | 0 | **0** |
-
-Der Test meldet auch bei 186 überflüssigen Bits null neutrale Bits.
-
-### 24.3 Die Positivkontrolle aus 21.3 prüft nichts
-
-21.3 begründet den Nullbefund damit, dass Bits *außerhalb* der Ratemenge beim
-Flippen zuverlässig einen Konflikt auslösen (60/60 Treffer). Instrumentiert man
-diesen Lauf, ergibt sich:
-
-> **Trail-Zuwachs je geflipptem Kontrollbit: 0. Propagationsschritte insgesamt: 0.**
-
-Nach vollständigem Raten ist jede Variable belegt; der „Konflikt“ entsteht schon
-in `enqueue()` an der Wertprüfung, bevor eine einzige Klausel angefasst wird.
-Geprüft wird also allein, dass `val()` eine belegte Variable erkennt — weder
-`mark`/`undo` noch die Propagation selbst. Die Kontrolle besteht mit derselben
-Sicherheit auch dann, wenn die Propagationsmaschine defekt wäre.
-
-### 24.4 Der Test, der die Frage beantwortet: leave-one-out
-
-Notwendigkeit misst man nicht durch Kippen, sondern durch **Weglassen**: Bit *i*
-gar nicht setzen und fragen, ob die Propagation trotzdem schließt.
-
-| Seed | Menge | Größe | entbehrliche Bits | Restoffenheit ohne je ein Bit |
-|---|---|---|---|---|
-| 0 | wortweise | 64 | **0** | 7.137 … 9.907 |
-| 0 | ebenenweise | 250 | **186** | 0 … 9.714 |
-| 1 | wortweise | 64 | **0** | 7.053 … 9.913 |
-| 1 | ebenenweise | 250 | **186** | 0 … 9.719 |
-
-Dieser Test erkennt die überdimensionierte Menge sofort und bestätigt die
-wortweise Menge als **einzeln-minimal**: kein einzelnes ihrer 64 Bits ist
-verzichtbar.
-
-### 24.5 Der eigentliche Fehler: die Ratemenge war beschränkt
-
-Einzeln-minimal ist nicht dasselbe wie kleinstmöglich. Abschnitt 20 hat g(r)
-ausschließlich über den 256 Nachrichtenbits W₀…W₇ gemessen — alle drei
-Rateordnungen in 20.4 variieren nur die *Reihenfolge* innerhalb dieser Menge,
-nie die Menge selbst. Guess-and-Determine darf aber jede Variable des Systems
-raten. Nächstliegende Alternative sind die Expansionswörter W₁₆…W₍ᵣ₋₁₎:
-
-| r | g(r) über W₀…W₇ | **g\*(r) über W₁₆…** | Ersparnis | Nachricht rekonstruiert | Nachrechnung trifft Ziel |
-|---|---|---|---|---|---|
-| 16 | 0 | **0** | 0 | ✓ | ✓ |
-| 17 | 64 | **32** | 32 | ✓ | ✓ |
-| 18 | 96 | **64** | 32 | ✓ | ✓ |
-| 19 | 128 | **96** | 32 | ✓ | ✓ |
-| 20 | 160 | **128** | 32 | ✓ | ✓ |
-| 21 | 192 | **160** | 32 | ✓ | ✓ |
-| 22 | 224 | **192** | 32 | ✓ | ✓ |
-| 23 | 256 | **224** | 32 | ✓ | ✓ |
-| 24 | 256 | 256 | 0 | ✓ | ✓ |
-
-Jede Zeile mit Korrektheitsprobe: aus der geschlossenen Propagation wird W₀…W₇
-ausgelesen, mit der Referenzimplementierung nachgerechnet und gegen den
-Zielhash geprüft — bitidentisch in allen Fällen. Stabil über vier Seeds.
-
-> **g\*(r) = 32 · (r − 16) für 16 ≤ r ≤ 23.**
-
-**Der Sprung bei r = 17 beträgt 32, nicht 64.** Die glatte Rate von 32 Bit je
-Runde gilt ohne Ausnahme ab r = 16 — genau das, was Abschnitt 21 vermutet und
-verworfen hatte.
-
-**Struktureller Grund, im Padding ablesbar.** Es ist W₉ = W₁₄ = 0, also
-
-> W₁₆ = σ₁(W₁₄) + W₉ + σ₀(W₁) + W₀ = **W₀ + σ₀(W₁)**
-
-(an 1000 Zufallsnachrichten nachgerechnet). Die 17. Runde fordert nur dieses
-eine 32-Bit-Aggregat an, nicht W₀ und W₁ einzeln. Wer wortweise rät, bezahlt
-32 Bit für Information, die die Runde nie anfordert. Ab r = 18 verschwindet der
-Effekt aus der *Rate*, weil W₀ und W₁ dann schon bezahlt sind — der Versatz von
-32 Bit bleibt aber im *Niveau* stehen. Genau daher der Formunterschied
-zwischen Sprunghöhe und Steigung.
-
-**Die Aufzählung ist erschöpfend.** σ₀ und σ₁ haben über GF(2) beide Rang 32,
-sind also bijektiv, und W₍₁₆₊ⱼ₎ enthält Wⱼ additiv. Die Abbildung
-(W₀…W₇) → (W₁₆…W₂₃) ist damit dreiecksförmig bijektiv: jeder aufgezählte
-Expansionsvektor ist erreichbar, 2^g\* zählt nichts doppelt und nichts umsonst.
-
-### 24.6 Korrekturen
-
-| Fundstelle | Aussage bisher | Korrektur |
-|---|---|---|
-| 20.3 | g(r) = 32(r − 15) | **g\*(r) = 32(r − 16)**; die alte Kurve gilt nur unter Beschränkung auf Nachrichtenbits |
-| 20.3 | Sprung 0 → 64 bei r = 17 | Sprung 0 → **32** |
-| 20.5 | strukturelle Reichweite endet bei r = 22 | endet bei **r = 23** (g\*(23) = 224 < 256, erschöpft erst bei r = 24) |
-| 20.5 | „um eine Runde zu gewinnen, müssen 32 Bit zurückgewonnen werden“ | unverändert gültig — die Rate war nie das Problem, nur das Niveau |
-| 21.4, Satz K | 0 von 64 Bits neutral, „g(17) = 64 ist die tatsächliche Zahl“ | Messwert bleibt, **Schlussfolgerung fällt**: der Test kann Überdimensionierung nicht erkennen (24.2) |
-| 21.5 | 0 von 20.160 Paaren gemeinsam neutral, „paarweise starr“ | Messwert bleibt, **Schlussfolgerung fällt** aus demselben Grund (24.2) |
-| 21.4 | „der Sprung von 0 auf 64 ist real“ | **widerlegt** (24.5) |
-| 16 | „Neutrale Bits — erledigt“ | die dahinterstehende Frage war *nicht* entschieden; jetzt entschieden, mit umgekehrtem Vorzeichen |
-
-Satz J (Linearzeitlösbarkeit für r ≤ 16) ist nicht berührt; g\*(16) = 0
-bestätigt ihn zusätzlich.
-
-### 24.7 Verhältnis zur CDCL-Messung in Abschnitt 22
-
-22.3 stützt die Lesart aus 20/21 mit dem Argument, Propagationsstruktur und
-CDCL-Laufzeit brächen „an vergleichbarer Stelle“ ein. Diese Stütze bleibt
-bestehen, aber die Zahl darin ändert sich: Der Propagationsübergang kostet
-**32 Bit, nicht 64**. Der qualitative Befund — ein scharfer Übergang genau
-dort, wo die Nachrichtenexpansion einsetzt — ist unberührt, denn g\*(16) = 0
-gegen g\*(17) = 32 ist derselbe Sprung von „gar nichts zu raten“ auf „ein
-volles Wort zu raten“. Zu korrigieren ist nur der Nebensatz in 22.3, der die
-strukturelle Reichweite mit r = 22 und g(22) = 224 beziffert: richtig ist
-**r = 23 mit g\*(23) = 224**.
-
-### 24.8 Was diese Korrektur nicht bedeutet
-
-Der Angriffsaufwand sinkt um Faktor 2³², die Reichweite wächst um eine Runde —
-beides ändert an der Gesamtlage nichts. 2²²⁴ Propagationsläufe bei r = 23 sind
-so unerreichbar wie 2²⁵⁶, und die Einschränkung aus Lehre 16 (erfüllbar
-konstruierte Instanzen, bekannte Lösung, keine Rückverfolgung) gilt für g\*
-unverändert. Der Wert der Revision liegt nicht in der kleineren Zahl, sondern
-darin, dass die Kurve jetzt **eine einzige Gerade ohne Knick** ist: ein Knick
-ohne strukturelle Erklärung war das eigentliche Warnsignal.
-
-**Weiterhin offen:** ob eine Ratemenge über noch anderen Variablen —
-Zustandswörtern statt Nachrichten- oder Expansionswörtern — unter
-32 · (r − 16) kommt. Diese Revision hat die Beschränkung auf W₀…W₇ aufgehoben,
-aber die Menge der geprüften Alternativen nicht ausgeschöpft.
-
-### 24.9 Zusätzliche methodische Lehren
-
-17. **Ein Test, der unter jeder Hypothese dasselbe sagt, ist kein Test.** Der
-   Flip-Test in 21.2 liefert null neutrale Bits, gleichgültig ob die Ratemenge
-   passend oder um 186 Bit zu groß ist. Vor der Messung ist zu prüfen, welches
-   Ergebnis die Gegenhypothese vorhersagt — hier: dasselbe. Eine größere
-   Stichprobe heilt das nicht: 21.5 hat den blinden Test von 64 auf 20.160
-   Prüfungen skaliert und damit nur die Nullmessung vergrößert.
-
-18. **Eine Positivkontrolle muss den fraglichen Mechanismus durchlaufen.** Die
-   Kontrolle in 21.3 sollte `mark`/`undo` und die Propagation absichern, löste
-   aber null Propagationsschritte aus. Kontrollen gehören instrumentiert, nicht
-   nur bestanden.
-
-19. **Freiheitsgrade zählt man an der Stelle, an der sie verbraucht werden.**
-   g(r) wurde über Nachrichtenbits gemessen, verbraucht wird Freiheit aber am
-   Expansionswort. Der Unterschied betrug hier genau ein Wort und erzeugte einen
-   Knick, der nach Struktur aussah und keine war.
-
-20. **Ein Knick ohne Mechanismus ist ein Messfehlerverdacht.** Sieben Punkte
-   auf einer Geraden und ein Ausreißer am Rand: die Erklärung lag nicht im
-   Objekt, sondern in der Messgröße.
+Ein Angriff auf volles SHA-256 oder auf Bitcoin-Mining. Preimage-Attacken auf
+reduzierte Runden lassen sich nicht verketten, weil beide Teilangriffe ihren
+Treffpunkt frei wählen müssen, um zu funktionieren — verkettet verliert der
+zweite genau diese Freiheit.
 
 ---
 
----
-
-## 25. Revision der Messmethodik zu Abschnitt 22
-
-Anlass war eine Rückfrage zum Befund in 22.4: Zwei Solver ordnen dieselben
-Kodierungen gegenläufig, die Streuung beträgt Faktor 32, und einzelne Läufe
-sind praktisch nicht wiederholbar. 22.5 hat darauf bereits mit einer
-Verifikationskette reagiert (V1 Maschinenrauschen, V2 r = 17, V3 r = 18) und
-den ersten Anlauf zurückgezogen. Dieser Abschnitt prüft, ob die Kette
-vollständig ist. Werkzeuge: `k1_v4_permutation.py`, `k1_v5_overhead.py`.
-
-Ergebnis vorweg: **Die Kette hat eine Lücke und eine unterschätzte Größe.** Der
-Nullbefund bei r = 18 bleibt bestehen, der Positivbefund bei r = 17 nicht.
-
-### 25.1 Was in 22.4/22.5 methodisch richtig ist
-
-Damit die Kritik einzuordnen ist, zuerst das Tragfähige — es ist die Mehrzahl
-der Entscheidungen:
-
-- **Die Paarung ist korrekt gebaut.** In `k1_v2_instanzvarianz.erzeuge` hängt
-  das Ziel nur vom Seed ab, nicht von der Variante; bei gleichem Seed kodieren
-  alle drei Varianten dieselbe Aufgabe. Instanzschwierigkeit fällt als
-  Störgröße tatsächlich heraus.
-- **Kein Wert zensiert**, Timeouts werden gezählt statt verrechnet.
-- **Vorzeichentest statt Mittelwert** ist bei schwerschwänziger Verteilung die
-  richtige Wahl.
-- **Der Rückzug des ersten Anlaufs war korrekt** und aus dem richtigen Grund
-  (Einzelinstanz im schwerschwänzigen Bereich).
-
-### 25.2 Der Zeitnehmer misst mehr als das Lösen
-
-`k1_sat_messlauf.lauf` startet die Uhr vor dem Kindprozess:
-
-```
-t0 = time.time(); p.start(); p.join(timeout)
-```
-
-Im Kindprozess laufen danach Interpreterstart, `import pysat`, das Parsen der
-DIMACS-Datei in reinem Python und der Bootstrap der Klauseldatenbank — und
-erst dann `solve()`. **Alle Summanden außer dem letzten wachsen mit der
-Klauselzahl**, also mit genau der Größe, deren Wirkung 22.4 untersucht. Das ist
-keine Zufallsstörung, sondern eine systematische Verzerrung entlang der
-Untersuchungsachse.
-
-22.4 schätzt diesen Anteil bei r = 17 auf 7–10 %. Gemessen statt geschätzt
-(gleicher Kindprozess-Pfad, gleiche Datei, nur ohne `solve()`; 3 Instanzen,
-je 3 Wiederholungen):
-
-| Variante | Klauseln (r = 17) | Solver | Overhead | Gesamt | Anteil |
-|---|---|---|---|---|---|
-| `aig` | 131.477 | CaDiCaL | 0,30 s | 1,97 s | **15,0 %** |
-| `aig` | 131.477 | Kissat | 0,23 s | 1,03 s | **22,5 %** |
-| `xaig_or` | 77.475 | CaDiCaL | 0,21 s | 1,09 s | 19,1 % |
-| `xaig_or` | 77.475 | Kissat | 0,16 s | 1,04 s | 15,2 % |
-| `xaig_andmin` | 84.677 | CaDiCaL | 0,22 s | 1,17 s | 18,4 % |
-| `xaig_andmin` | 84.677 | Kissat | 0,17 s | 1,45 s | 12,1 % |
-
-**Der Anteil liegt bei 12–22 %, nicht bei 7–10 %** — rund doppelt so hoch wie
-angegeben, und der Overhead der größten Kodierung ist absolut der größte
-(0,30 s gegen 0,21 s unter CaDiCaL). Nach Abzug verschieben sich die Faktoren
-spürbar, aber nicht dramatisch (CaDiCaL `aig`/`xaig_or` 0,55× → 0,53×; Kissat
-`aig`/`xaig_andmin` 1,41× → 1,60×). **Der Overhead allein kippt den r-17-Befund
-nicht** — er erklärt einen Teil davon und war um Faktor 2 unterschätzt.
-
-### 25.3 Die Lücke in der Kontrollkette: Darstellungsvarianz
-
-V1 misst dieselbe Datei mehrfach (0,7–1,8 %). V2/V3 messen verschiedene
-Instanzen (Faktor 2–4 bzw. 32). Dazwischen fehlt die Quelle, die der
-Kodierungsvergleich unkontrolliert mitmisst:
-
-> **Gleiche Instanz, gleiche Kodierung, nur andere Darstellung** — Variablen
-> umnumeriert, Klauseln und Literale umgeordnet. Die Aufgabe ist identisch, die
-> Permutation ist erfüllbarkeitserhaltend und bildet Lösungen bijektiv ab.
-
-CDCL-Solver sind gegen die Darstellung nicht invariant: Verzweigungsheuristik,
-Klauseldatenbank und Vorverarbeitung hängen an der Reihenfolge des Auftretens.
-Gemessen an der Instanz aus V2 (Seed 0, r = 17), 12 Permutationen je Zelle:
-
-| Variante | Solver | min | Median | max | **max/min** |
-|---|---|---|---|---|---|
-| `aig` | CaDiCaL | 1,11 | 2,13 | 2,58 | **2,33×** |
-| `aig` | Kissat | 1,08 | 2,10 | 4,64 | **4,31×** |
-| `xaig_or` | CaDiCaL | 0,55 | 1,13 | 1,29 | **2,36×** |
-| `xaig_or` | Kissat | 0,94 | 1,29 | 2,28 | **2,43×** |
-| `xaig_andmin` | CaDiCaL | 1,09 | 1,27 | 1,53 | **1,41×** |
-| `xaig_andmin` | Kissat | 1,33 | 2,27 | 2,90 | **2,17×** |
-
-**Reine Umnumerierung erzeugt bei r = 17 Faktor 1,4 bis 4,3.** Zum Vergleich:
-V2 berichtet dort als Kodierungseffekt Faktor ≈ 1,4. **Der berichtete Effekt
-liegt vollständig innerhalb der Streuung, die schon das bloße Umschreiben
-derselben Aufgabe erzeugt.**
-
-### 25.4 Warum die Paarung das nicht auffängt
-
-Der naheliegende Einwand lautet: Permutationsstreuung ist symmetrisches
-Rauschen, und der gepaarte Vorzeichentest über 60 Instanzen mittelt Rauschen
-weg. Das gilt hier gerade nicht:
-
-> Jede Kodierungsvariante hat **eine feste** Darstellung — die, die ihr
-> Konstruktionsweg erzeugt. Diese Darstellung ist über alle 60 Instanzen
-> **dieselbe**. Ihr Beitrag ist damit kein Rauschen, das sich herausmittelt,
-> sondern ein **konstanter Versatz**, den der Vorzeichentest in jeder Instanz
-> gleichgerichtet mitzählt.
-
-Genau das erzeugt hohe Signifikanz bei fehlender Kausalität: p = 3·10⁻⁸ misst,
-wie *konsistent* der Versatz ist, nicht, *woher* er kommt. Direkt sichtbar am
-Vergleich der natürlichen Reihenfolge (Permutation 0 — das, was 22.4
-tatsächlich gemessen hat) mit dem Median über die Permutationen:
-
-| Variante | Solver | natürliche Reihenfolge | Permutationsmedian | Verhältnis |
-|---|---|---|---|---|
-| `aig` | CaDiCaL | 2,20 s | 2,12 s | 1,04× |
-| `aig` | Kissat | 1,08 s | 2,10 s | **0,51×** |
-| `xaig_or` | Kissat | 0,98 s | 1,29 s | 0,76× |
-| `xaig_andmin` | Kissat | 1,33 s | 2,26 s | 0,59× |
-
-Unter Kissat ist die natürliche Reihenfolge von `aig` etwa **doppelt so
-schnell wie eine typische Permutation derselben Formel**. Ein solcher
-Sonderstatus der natürlichen Reihenfolge ist über alle Instanzen konstant und
-für den Vergleich der Kodierungen nicht korrigierbar, solange die Darstellung
-nicht randomisiert wird.
-
-**Richtiges Design:** je Instanz und Variante eine *zufällige* Permutation
-ziehen. Dann wird der Darstellungsbeitrag zu Rauschen, das der Vorzeichentest
-tatsächlich wegmittelt, und der Test misst die Kodierung.
-
-### 25.5 Das Vorzeichenargument trägt nicht
-
-22.4 begründet den Nullbefund unter anderem so: „Die beiden Solver
-widersprechen sich sogar in der Richtung … Ein echter Kodierungseffekt wechselt
-nicht das Vorzeichen mit dem Solver." Beide Hälften halten nicht:
-
-- **7 von 10 ist kein Vorzeichen.** Im exakten Vorzeichentest ist 7/10
-  beidseitig p = 0,344. Zwei Stichproben mit p = 0,34 in entgegengesetzte
-  Richtungen sind der Normalfall unter der Nullhypothese — es gibt keinen
-  Widerspruch, der erklärt werden müsste, und daraus folgt nichts.
-- **Die Prämisse ist falsch.** Kodierungseffekte dürfen solverabhängig sein und
-  sind es regelmäßig: CaDiCaL und Kissat unterscheiden sich in Vorverarbeitung
-  und Inprocessing, und XOR-lastige Formeln werden davon verschieden berührt.
-  Ein Effekt, der nur bei einem Solver auftritt, ist ein solverabhängiger
-  Effekt, kein Nicht-Effekt.
-
-Der Nullbefund selbst bleibt richtig — er folgt aus den nicht signifikanten
-p-Werten und der ehrlich benannten geringen Trennschärfe (n = 10), nicht aus
-dem Vorzeichenargument. Zu streichen ist nur die Begründung.
-
-### 25.6 Korrigierte Lesart
-
-| Aussage in 22 | Status nach dieser Prüfung |
-|---|---|
-| 22.2/22.3: Reichweite 18 Runden, r = 19 Timeout, beide Solver | **unberührt** — Reichweitenaussage hängt nicht an Zeitvergleichen |
-| 22.4: kein Kodierungseffekt bei r = 18 | **bleibt** — eine zusätzliche Rauschquelle macht einen Nullbefund nicht positiv |
-| 22.4: „Instanzvarianz erklärt den Unterschied" | **unbelegt** — Darstellungsvarianz ist nicht abgetrennt; Faktor 32 bei r = 18 ist nicht als Instanzeffekt nachgewiesen |
-| 22.4: Vorzeichenargument (Richtungswechsel) | **gestrichen** (25.5) |
-| 22.4/22.5: Einlesen macht 7–10 % aus | **korrigiert auf 12–22 %** (25.2) |
-| 22.5 V2: „`aig` ist zuverlässig langsamer", Faktor ≈ 1,4, p bis 3·10⁻⁸ | **zurückgezogen** — Effekt liegt in der Permutationsstreuung (1,4–4,3×), und die Paarung korrigiert den festen Darstellungsversatz nicht (25.3, 25.4) |
-| 22.5: „zwischen r = 17 und r = 18 ändert sich die Natur der Verteilung" | **plausibel, aber nicht mehr belegt** — die enge Verteilung bei r = 17 war die Grundlage; ihre Enge ist mit Faktor 1,4–4,3 aus reiner Permutation nicht mehr gegeben |
-
-**Nicht gemessen:** die Permutationsstreuung bei r = 18. Bei Laufzeiten bis
-616 s je Lauf war das im Rahmen dieser Prüfung nicht leistbar. Solange sie
-fehlt, ist offen, ob der Faktor 32 aus der Instanz oder aus der Darstellung
-stammt — und damit auch, ob die Verteilungsform sich zwischen r = 17 und
-r = 18 wirklich ändert. Das ist die nächste sinnvolle Messung, und sie ist mit
-`k1_v4_permutation.py --r 18` unmittelbar durchführbar.
-
-### 25.7 Antwort auf die Ausgangsfrage
-
-Die Ausgangsbeobachtung war: zwei Solver, gegenläufige Ergebnisse, keine
-Reproduzierbarkeit. Die Auflösung:
-
-> **Es gibt nichts zu reproduzieren.** Die berichteten Unterschiede zwischen
-> Kodierungen liegen unterhalb der Streuung, die dieselbe Aufgabe schon bei
-> bloßer Umnumerierung zeigt. Die Gegenläufigkeit der Solver ist keine
-> Anomalie, sondern das erwartete Bild, wenn zwei unabhängige Ziehungen aus
-> derselben Rauschquelle verglichen werden.
-
-Das Unbehagen war berechtigt und zeigte auf eine echte Lücke — allerdings
-nicht auf einen Rechenfehler, sondern auf eine fehlende Kontrolle.
-
-### 25.8 Weitere methodische Lehren
-
-21. **Der Zeitnehmer gehört um das Gemessene gelegt, nicht um den Prozess.**
-   `lauf()` maß Spawn, Import und Parsen mit — Größen, die mit der
-   CNF-Größe wachsen, also mit der Untersuchungsvariablen. Eine Messung, deren
-   Overhead entlang der Untersuchungsachse skaliert, ist verzerrt, nicht
-   verrauscht.
-
-22. **Paarung entfernt nur Störgrößen, die zwischen den Paaren variieren.**
-   Die Instanzschwierigkeit variiert und fällt heraus; die Darstellung jeder
-   Variante ist über alle Paare konstant und fällt nicht heraus. Ein hoch
-   signifikanter Vorzeichentest belegt Konsistenz, nicht Ursache.
-
-23. **Zu jedem Vergleichsobjekt gehört seine Invarianzgruppe.** Eine CNF ist
-   nur bis auf Umnumerierung bestimmt; ein Solver ist gegen diese Gruppe nicht
-   invariant. Wer zwei CNFs vergleicht, muss über die Gruppe mitteln —
-   sonst vergleicht er Repräsentanten statt Objekte.
-
-24. **Ein Nullbefund und seine Begründung sind zwei Dinge.** Der Nullbefund in
-   22.4 hält; die Begründung „ein echter Effekt wechselt nicht das Vorzeichen
-   mit dem Solver" ist unabhängig davon falsch. Falsche Argumente für richtige
-   Schlüsse fallen bei der nächsten Messung um.
-
----
-
-## Anhang: Programme
+## Anhang A: Programme
 
 Alle Messungen sind mit den beiliegenden Skripten reproduzierbar.
-Python 3.12, NumPy 2.4. Kein Netzzugang erforderlich. Die Skripte zu den
-Abschnitten 18 und 19 sind eigenständig und setzen keine der übrigen Dateien
-voraus; ihre SHA-256-Implementierungen sind jeweils separat gegen `hashlib`
-validiert.
+Python 3.12, NumPy 2.4. Kein Netzzugang erforderlich. Die Skripte zur
+Rückwärtsrechnung (Abschnitt 14) und zur Nachprüfung (Laborbuch L2) sind
+eigenständig und setzen keine der übrigen Dateien voraus; ihre
+SHA-256-Implementierungen sind jeweils separat gegen `hashlib` validiert.
+Verweise der Form „L*n*" zeigen in `Laborbuch.md`: dort stehen die Skripte,
+die eine verworfene oder revidierte Messung dokumentieren.
 
 | Datei | Inhalt |
 |---|---|
@@ -2811,98 +2084,97 @@ validiert.
 | `rx_analyse.py` | RX-Kryptanalyse, konstantes Fenster, Rundenkonstanten |
 | `gueltige_suche.py` | Strukturtests auf gültigen K1-Eingaben |
 | `hoehere_grade.py` | Gradabhängige Stichprobenkosten, Rang- und Differenztests |
-| `k1_rueckwaerts.py` | Schedule-Inversion, Bijektion, Rückwärtstiefe, Verifikation (18.1–18.3) |
-| `k1_rueck_linear.py` | Linearisierte Padding-Bedingung, GF(2)-Löser, Übertragsabweichung (18.4) |
-| `k1_rueck_tiefe.py` | Reichweite der Linearisierung je Inversionsschritt (18.5) |
-| `k1_sigma_varianten.py` | Faktorieller Test B1/B2/B3, ebenenweiser Löser (18.6) |
-| `k1_variante_T_loeser.py` | Variante T, vollständige Rückwärtslösung mit Rückverfolgung (18.7) |
-| `k1_abwaertsreichweite.py` | Abwärtsreichweite je Schrittzahl und Variante (18.8) |
-| `k1_cnf.py` | Wiederverwendbarer CNF-Baustein der rundenreduzierten Kompression (20.1) |
-| `k1_sat_kodierung.py` | Kodierung, drei Korrektheitsnachweise, DIMACS-Export (20.1) |
-| `k1_sat_messlauf.py` | Messlauf gegen CaDiCaL/Kissat via PySAT, Exponentenanpassung (17.3, 22) |
-| `k1_sat_variantenvergleich.py` | Erster, verworfener Variantenvergleich — je eine Instanz (22.5) |
-| `k1_kodierung_verifikation.py` | Kodierungstreue: Gatterzahlen gegen 9.1, g(r), Rückwärtskompatibilität (22.5, V6) |
-| `k1_v1_rauschen.py` | Maschinenrauschen bei unveränderter Eingabe (22.5, V1) |
-| `k1_v2_instanzvarianz.py` | Instanzvarianz, gepaart über zwei Solver, Vorzeichentest (22.4, 22.5) |
-| `k1_propagation.py` | Unit-Propagation mit zwei beobachteten Literalen, mit Rücknahme |
-| `k1_gnd_kurve.py` | Propagation ohne Raten, g(r) für drei Rateordnungen (20.2, 20.3) |
-| `k1_gnd_vollstaendig.py` | Korrektheitsprüfung, vollständige Kurve, wortweise gierig (20.3, 20.4) |
-| `k1_gnd_bitweise.py` | Bitweise gierige Suche mit Zufallskontrolle (20.4) |
-| `k1_neutral_bits.py` | Neutrale-Bits-Test bei r = 17, mit Positivkontrolle (Abschnitt 21) |
-| `k1_gnd_revision.py` | Methodikrevision zu 20/21: Trennschärfe des Flip-Tests, Leave-one-out, Ratemenge über Expansionswörtern (Abschnitt 24) |
-| `k1_v4_permutation.py` | V4: Darstellungsvarianz bei identischer Instanz und Kodierung (25.3) |
-| `k1_v5_overhead.py` | V5: Overhead-Anteil (Spawn, Parsen, Bootstrap) an der gemessenen Zeit (25.2) |
-| `k1_neutral_bits_paare.py` | Gemeinsame Bitpaar-Neutralität bei r = 17 (Abschnitt 21.5) |
-| `nachpruefung_saetze.py` | Nachrechnung Sätze 1–8, Ringstruktur, AND-minimale Formen (19.1) |
-| `nachpruefung_k1_1.py` | Nachrechnung K1-1 erschöpfend: Kollisionen, ANF, Nichtlinearität (19.1) |
-| `nachpruefung_struktur.py` | Nachrechnung Satz 2/6, RX-Konstanten, Minimalgewicht 467 (19.1) |
+| `k1_rueckwaerts.py` | Schedule-Inversion, Bijektion, Rückwärtstiefe, Verifikation (14.1–14.3) |
+| `k1_rueck_linear.py` | Linearisierte Padding-Bedingung, GF(2)-Löser, Übertragsabweichung (14.4) |
+| `k1_rueck_tiefe.py` | Reichweite der Linearisierung je Inversionsschritt (14.5) |
+| `k1_sigma_varianten.py` | Faktorieller Test B1/B2/B3, ebenenweiser Löser (14.6) |
+| `k1_variante_T_loeser.py` | Variante T, vollständige Rückwärtslösung mit Rückverfolgung (14.7) |
+| `k1_abwaertsreichweite.py` | Abwärtsreichweite je Schrittzahl und Variante (14.8) |
+| `k1_cnf.py` | Wiederverwendbarer CNF-Baustein der rundenreduzierten Kompression (15.1) |
+| `k1_sat_kodierung.py` | Kodierung, drei Korrektheitsnachweise, DIMACS-Export (15.1) |
+| `k1_sat_messlauf.py` | Messlauf gegen CaDiCaL/Kissat via PySAT, Exponentenanpassung (17) |
+| `k1_sat_variantenvergleich.py` | Erster, verworfener Variantenvergleich — je eine Instanz (Laborbuch L4) |
+| `k1_kodierung_verifikation.py` | Kodierungstreue: Gatterzahlen gegen 9.1, g(r), Rückwärtskompatibilität (Laborbuch L4, V6) |
+| `k1_v1_rauschen.py` | Maschinenrauschen bei unveränderter Eingabe (Laborbuch L4, V1) |
+| `k1_v2_instanzvarianz.py` | Instanzvarianz, gepaart über zwei Solver, Vorzeichentest (17.4, Laborbuch L4) |
+| `k1_propagation.py` | Unit-Propagation mit zwei beobachteten Literalen, mit Rücknahme (15, 16) |
+| `k1_gnd_kurve.py` | Propagation ohne Raten, g(r) für drei Rateordnungen (15.2, 15.3) |
+| `k1_gnd_vollstaendig.py` | Korrektheitsprüfung, vollständige Kurve, wortweise gierig (15.3, 15.5) |
+| `k1_gnd_bitweise.py` | Bitweise gierige Suche mit Zufallskontrolle (15.5) |
+| `k1_neutral_bits.py` | Neutrale-Bits-Test bei r = 17, mit Positivkontrolle (Laborbuch L3) |
+| `k1_gnd_revision.py` | Methodikrevision zu 20/21: Trennschärfe des Flip-Tests, Leave-one-out, Ratemenge über Expansionswörtern (16.1, Laborbuch L5) |
+| `k1_v4_permutation.py` | V4: Darstellungsvarianz bei identischer Instanz und Kodierung (Laborbuch L6.3) |
+| `k1_v5_overhead.py` | V5: Overhead-Anteil (Spawn, Parsen, Bootstrap) an der gemessenen Zeit (Laborbuch L6.2) |
+| `k1_neutral_bits_paare.py` | Gemeinsame Bitpaar-Neutralität bei r = 17 (Laborbuch L3.5) |
+| `nachpruefung_saetze.py` | Nachrechnung Sätze 1–8, Ringstruktur, AND-minimale Formen (Laborbuch L2.1) |
+| `nachpruefung_k1_1.py` | Nachrechnung K1-1 erschöpfend: Kollisionen, ANF, Nichtlinearität (Laborbuch L2.1) |
+| `nachpruefung_struktur.py` | Nachrechnung Satz 2/6, RX-Konstanten, Minimalgewicht 467 (Laborbuch L2.1) |
 
-### Zentrale Messwerte zum Nachprüfen
+---
 
-| Messung | Wert |
-|---|---|
-| ANF-Monome, K1-1 Bit 0 | 32.540 (Grad 16) |
-| Nichtlinearität, K1-1[0x00] | 1924 |
-| Operationen K1 / K1-1 | 861 / 747 von 952 |
-| Fitness-Beschleunigung | 15,8× |
-| z-Wert echte Konstanten | −0,04 |
-| z-Wert Quadratwurzeln (Artefakt, s. 5.1) | −2,70 |
-| z-Wert FIPS-Konstanten, Nachmessung | +0,455 |
-| Bits je Messpunkt der Nachmessung | 12.288.000 |
-| Differenz durch IV/K-Überlappung | 4,71 Sigma |
-| ARX-Rotationswahrscheinlichkeit | 0,3749 (theoretisch 3/8) |
-| DP der Addition, Δ = 0x80000000 | 1,0000 exakt |
-| Ch minimal / Maj minimal | 3 / 4 Operationen (bewiesen) |
-| Rundenoperationen Standard / Zwei-Ketten | 25 / 13 |
-| Σ₀-Polynom / Inverses | 0x40080400 / 0xcbd1a68d |
-| Σ₁-Polynom / Inverses | 0x04200080 / 0x6ab84f6c |
-| Rang aller vier Sigma-Funktionen | 32/32 (bijektiv) |
-| AIG-Basis / XAIG Gatterzahl (64 Runden) | 198.167 / 98.899 |
-| Multiplikative Komplexität K1 (OR-Form) | 49.265 AND-Gatter |
-| Multiplikative Komplexität K1 (AND-minimal) | **21.398** AND-Gatter |
-| AND-Tiefe OR-Form / AND-minimal | 3.199 / 1.604 |
-| AND-Tiefe je Runde (linear) | 25,1 |
-| Bristol-Referenz vs. eigene Nachbildung | 22.573 / 22.573 (exakt) |
-| Cut-Rewriting-Potenzial auf AND-minimalem Graphen | 5 von 21.398 (0,02 %) |
-| Minimalgewicht Expansionscode | 467 (beide Dimensionen) |
-| Kosten Grad-2-Beziehungstest auf Mining-Niveau | 2⁹⁴ Hashes |
-| Obere Schranke Minimalabstand gültiger Eingaben | 28 (Kugelpackung) |
-| AND-Gatter Runden 1–2 | 0 (beweist Affinität) |
-| Affine Ausgabebits Runde 2 / Runde 3 | 256 / 0 |
-| K1-1 Kollisionen auf 256 Bit | 0 (erschöpfend) |
-| ANF-Monome K1-1, alle 256 Bits | 32.343–33.093, Mittel 32.765,7 |
-| Schedule-Bijektion (W₄₈…W₆₃) ⟷ (W₀…W₁₅) | verifiziert, 2×2000 Fälle |
-| deterministische Rückwärtstiefe von K1 | **64 von 64 Runden** |
-| erste prüfbare Bedingung beim Rückwärtslauf | Schritt 33 von 48 (W₁₅) |
-| Gewinn durch frühen Abbruch | Faktor 1,45 |
-| linearisierte Padding-Lösung in echter Arithmetik | 128,4/256 gegen Kontrolle 127,7/256 |
-| Reichweite der Linearisierung rückwärts | **1 Schritt** |
-| Bitebenen-Kopplung B1 / B2 / B3 | 32 / 32 / **1** |
-| Ebenenweiser Löser, Variante B3 | 256/256 exakt, 544 Inversionen |
-| Variante T: Urbild gefunden | 161 Knoten, 32 Ebenen |
-| Abwärtsreichweite nach 1 Rechtsrotation | 0 → 18–19 (Kosten 2¹⁶ → 2³⁰⁴) |
-| g(r) über Nachrichtenbits (20.3) | 32·(r−15), seeds 0–4 identisch |
-| **g\*(r) über Expansionswörtern (24.5)** | **32·(r−16), 16 ≤ r ≤ 23** |
-| Flip-Test auf 186 Bit zu großer Ratemenge (24.2) | 0 neutrale Bits — keine Trennschärfe |
-| Leave-one-out, wortweise Menge r = 17 (24.4) | 0 von 64 entbehrlich (einzeln-minimal) |
-| Leave-one-out, ebenenweise Menge r = 17 (24.4) | 186 von 250 entbehrlich |
-| Propagationsschritte der Positivkontrolle 21.3 (24.3) | **0** |
-| W₁₆ unter Bitcoin-Padding (24.5) | W₀ + σ₀(W₁), 1000 Fälle geprüft |
-| Overhead-Anteil an `lauf()`, r = 17 (25.2) | **12–22 %** (bisher angegeben: 7–10 %) |
-| Darstellungsvarianz r = 17, reine Umnumerierung (25.3) | **Faktor 1,4–4,3** |
-| Kodierungseffekt r = 17 laut 22.5/V2 | Faktor ≈ 1,4 — innerhalb der Darstellungsvarianz |
-| K1(r) für r ≤ 16 | in Linearzeit lösbar, null geratene Bits |
-| Breite des freien Schedule-Fensters | **16 Runden** |
-| Ratemenge g(r), 17 ≤ r ≤ 23 | **32 · (r − 15)**, exakt |
-| Freiheitsverbrauch je zusätzlicher Runde | **32 Bit = ein Nachrichtenwort** |
-| strukturelle Reichweite von Guess-and-Determine | r = 22 |
-| bitweise gierige Ratemenge, r = 17 | 73 (schlechter als 64) |
-| Zufallskontrolle Ratemenge, r = 17 | 254–256 von 256 |
-| CNF-Größe K1(18) / K1(64) | 15.058 / 71.480 Variablen |
-| Neutrale Einzelbits / Paare bei r = 17 | 0 von 64 / **0 von 20.160** |
-| CDCL-Reichweite (block-Modell, 600 s) | **r = 18** lösbar (109 s), r = 19 Timeout (CaDiCaL + Kissat) |
-| Kodierungseffekt auf CDCL-Zeit, r = 18, 10 gepaarte Instanzen | **keiner signifikant** (alle p ≥ 0,109), Solver widersprechen sich in der Richtung |
-| Instanzvarianz r = 18 bei identischer Kodierung | **Faktor 32** (19,3–616,3 s) |
-| Instanzvarianz r = 17, 60 Instanzen | Faktor 2–4 (eng, keine Ausreißer) |
-| Maschinenrauschen bei unveränderter Eingabe | **0,7–1,8 %** |
-| AND-Zahl der Varianten gegen `auftrag_1_2.py`, r = 1…64 | **exakt gleich** (Kodierungstreue nachgewiesen) |
+## Anhang B: Zentrale Messwerte zum Nachprüfen
+
+Nur in der heute gültigen Fassung. Überholte und zurückgezogene Werte stehen
+mit ihrer Geschichte in `Laborbuch.md`.
+
+| Messung | Wert | Abschnitt |
+|---|---|---|
+| ANF-Monome, K1-1 Bit 0 | 32.540 (Grad 16) | 1 |
+| ANF-Monome K1-1, alle 256 Bits | 32.343–33.093, Mittel 32.765,7 | 1 |
+| Nichtlinearität, K1-1[0x00] (12-Bit-Restriktion) | 1924 | 1 |
+| Operationen K1 / K1-1 | 861 / 747 von 952 | 3 |
+| Fitness-Beschleunigung | 15,8× | 3 |
+| z-Wert echte Konstanten | −0,04 | 5 |
+| z-Wert Quadratwurzeln (Artefakt, s. 5.1) | −2,70 | 5 |
+| z-Wert FIPS-Konstanten, Nachmessung | +0,455 | 5.1 |
+| Bits je Messpunkt der Nachmessung | 12.288.000 | 5.1 |
+| Differenz durch IV/K-Überlappung | 4,71 Sigma | 5.1 |
+| ARX-Rotationswahrscheinlichkeit | 0,3749 (theoretisch 3/8) | 8.1 |
+| DP der Addition, Δ = 0x80000000 | 1,0000 exakt | 8.1 |
+| Ch minimal / Maj minimal | 3 / 4 Operationen (bewiesen) | 7.2 |
+| Rundenoperationen Standard / Zwei-Ketten | 25 / 13 | 7.3 |
+| Σ₀-Polynom / Inverses | 0x40080400 / 0xcbd1a68d | 8 |
+| Σ₁-Polynom / Inverses | 0x04200080 / 0x6ab84f6c | 8 |
+| Rang aller vier Sigma-Funktionen | 32/32 (bijektiv) | 8 |
+| AIG-Basis / XAIG Gatterzahl (64 Runden, `xaig.py`) | 198.167 / 98.899 | 9.1 |
+| Multiplikative Komplexität K1 (OR-Form) | 49.265 AND-Gatter | 9.1 |
+| Multiplikative Komplexität K1 (AND-minimal) | **21.398** AND-Gatter | 9.7 |
+| AND-Tiefe OR-Form / AND-minimal | 3.199 / 1.604 | 9.7 |
+| AND-Tiefe je Runde (linear) | 25,1 | 9.9 |
+| Bristol-Referenz vs. eigene Nachbildung | 22.573 / 22.573 (exakt) | 9.8 |
+| Cut-Rewriting-Potenzial auf AND-minimalem Graphen | 5 von 21.398 (0,02 %) | 9.10 |
+| AND-Gatter Runden 1–2 | 0 (beweist Affinität) | 9.3 |
+| Affine Ausgabebits Runde 2 / Runde 3 | 256 / 0 | 9.4 |
+| K1-1 Kollisionen auf 256 Bit | 0 (erschöpfend) | 9.5 |
+| Minimalgewicht Expansionscode | 467 (beide Dimensionen) | 11.2 |
+| Kosten Grad-2-Beziehungstest auf Mining-Niveau | 2⁹⁴ Hashes | 13.1 |
+| Obere Schranke Minimalabstand gültiger Eingaben | 28 (Kugelpackung) | 13.2 |
+| Schedule-Bijektion (W₄₈…W₆₃) ⟷ (W₀…W₁₅) | verifiziert, 2×2000 Fälle | 14.1 |
+| deterministische Rückwärtstiefe von K1 | **64 von 64 Runden** | 14.2 |
+| erste prüfbare Bedingung beim Rückwärtslauf | Schritt 33 von 48 (W₁₅) | 14.3 |
+| Gewinn durch frühen Abbruch | Faktor 1,45 | 14.3 |
+| linearisierte Padding-Lösung in echter Arithmetik | 128,4/256 gegen Kontrolle 127,7/256 | 14.4 |
+| Reichweite der Linearisierung rückwärts | **1 Schritt** | 14.5 |
+| Bitebenen-Kopplung B1 / B2 / B3 | 32 / 32 / **1** | 14.6 |
+| Ebenenweiser Löser, Variante B3 | 256/256 exakt, 544 Inversionen | 14.6 |
+| Variante T: Urbild gefunden | 161 Knoten, 32 Ebenen | 14.7 |
+| Abwärtsreichweite nach 1 Rechtsrotation | 0 → 18–19 (Kosten 2¹⁶ → 2³⁰⁴) | 14.8 |
+| K1(r) für r ≤ 16 | in Linearzeit lösbar, null geratene Bits | 15.2 |
+| Breite des freien Schedule-Fensters | **16 Runden** | 15.2 |
+| CNF-Größe K1(18) / K1(64), Modell `k1` | 15.058 / 71.480 Variablen | 15.1 |
+| **Ratemenge g\*(r) über Expansionswörtern** | **32 · (r − 16), 16 ≤ r ≤ 23** | 15.3 |
+| Ratemenge g(r) unter Beschränkung auf W₀…W₇ | 32 · (r − 15), 17 ≤ r ≤ 23, Seeds 0–4 identisch | 15.4 |
+| W₁₆ unter Bitcoin-Padding | W₀ + σ₀(W₁), 1000 Fälle geprüft | 15.4 |
+| Freiheitsverbrauch je zusätzlicher Runde | **32 Bit = ein Wort** | 15.3 |
+| strukturelle Reichweite von Guess-and-Determine | **r = 23** (erschöpft bei r = 24) | 15.3 |
+| bitweise gierige Ratemenge, r = 17 | 73 (schlechter als 64) | 15.5 |
+| Zufallskontrolle Ratemenge, r = 17 | 254–256 von 256 | 15.5 |
+| Leave-one-out, wortweise Menge r = 17 | 0 von 64 entbehrlich (einzeln-minimal) | 16.1 |
+| Leave-one-out, ebenenweise Menge r = 17 | 186 von 250 entbehrlich | 16.1 |
+| CDCL-Reichweite (Modell `block`, 600 s) | **r = 18** lösbar (109 s), r = 19 Timeout (CaDiCaL + Kissat) | 17.2 |
+| AND-Zahl der Kodierungsvarianten gegen `auftrag_1_2.py`, r = 1…64 | **exakt gleich** (Kodierungstreue nachgewiesen) | 17.4 |
+| Kodierungseffekt auf CDCL-Zeit, r = 18, 10 gepaarte Instanzen | **keiner signifikant** (alle p ≥ 0,109) | 17.4 |
+| Streuung zwischen Instanzen, r = 18, identische Kodierung | Faktor 32 (19,3–616,3 s) — Darstellungsanteil nicht abgetrennt | 17.5 |
+| Darstellungsvarianz r = 17, reine Umnumerierung | **Faktor 1,4–4,3** | 17.5 |
+| Overhead-Anteil am Zeitnehmer, r = 17 | **12–22 %** | 17.5 |
+| Maschinenrauschen bei unveränderter Eingabe | 0,7–1,8 % | 17.5 |
